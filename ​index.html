@@ -1,1 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projeto</title>
+</head>
+<body>
+  <main>
+    <h1>Itens</h1>
+    <ul id="lista-itens"></ul>
 
+    <section>
+      <h2>Painel Admin</h2>
+      <form id="form-item">
+        <input type="text" id="campo-titulo" placeholder="Título" required />
+        <button type="submit">Salvar</button>
+      </form>
+      <p id="status-admin"></p>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./admin.js"></script>
+</body>
+</html>
