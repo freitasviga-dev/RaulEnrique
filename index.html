@@ -1,156 +1,175 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RaulEnrique — Site Oficial</title>
-<link rel="stylesheet" href="style.css">
-<style>
-/* Fallback e efeitos 3D integrados caso style.css não defina */
-:root {
-  --bg: #0b0e14;
-  --card: rgba(20, 26, 38, 0.78);
-  --accent: #38bdf8;
-  --accent-2: #818cf8;
-  --text: #f1f5f9;
-  --muted: #94a3b8;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  background: radial-gradient(circle at top right, #172554, var(--bg) 55%);
-  color: var(--text);
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-header {
-  position: sticky; top: 0; z-index: 50;
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 1rem 5%;
-  background: rgba(11, 14, 20, 0.85);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-}
-header .logo { font-size: 1.3rem; font-weight: 700; color: var(--accent); text-decoration: none; }
-nav { display: flex; gap: 1.2rem; align-items: center; }
-nav a { color: var(--text); text-decoration: none; font-size: 0.95rem; transition: color .2s; }
-nav a:hover { color: var(--accent); }
-.btn {
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #0b0e14; font-weight: 700; border: none; border-radius: 10px;
-  padding: 0.65rem 1.2rem; cursor: pointer; text-decoration: none;
-  transition: transform .2s, box-shadow .2s;
-}
-.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(56,189,248,0.35); }
-.hero {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 2rem; align-items: center; padding: 4rem 5%; perspective: 1200px;
-}
-.hero h1 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.15; margin-bottom: 1rem; }
-.hero p { color: var(--muted); font-size: 1.05rem; margin-bottom: 1.5rem; }
-.card-3d {
-  background: var(--card); border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 20px; padding: 2rem; backdrop-filter: blur(14px);
-  transform-style: preserve-3d;
-  transition: transform .35s ease, box-shadow .35s ease;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.45);
-}
-.card-3d:hover { transform: rotateY(8deg) rotateX(6deg) translateY(-6px); }
-.section { padding: 3rem 5%; }
-.section h2 { font-size: 1.8rem; margin-bottom: 1.5rem; color: var(--accent); }
-.grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 1.5rem;
-}
-.gallery-item {
-  background: var(--card); border-radius: 14px; overflow: hidden;
-  border: 1px solid rgba(255,255,255,0.08);
-  transition: transform .3s ease;
-}
-.gallery-item:hover { transform: translateY(-5px) scale(1.02); }
-.gallery-item img { width: 100%; height: 180px; object-fit: cover; display: block; }
-.gallery-item .info { padding: 1rem; }
-.admin-panel {
-  background: var(--card); border: 1px solid rgba(56,189,248,0.25);
-  border-radius: 18px; padding: 2rem; max-width: 640px; margin: 0 auto;
-}
-.admin-panel input, .admin-panel textarea, .admin-panel select {
-  width: 100%; padding: 0.75rem; margin: 0.5rem 0 1rem;
-  border-radius: 10px; border: 1px solid rgba(255,255,255,0.15);
-  background: rgba(15, 23, 42, 0.85); color: var(--text);
-}
-footer { text-align: center; padding: 2rem 5%; color: var(--muted); border-top: 1px solid rgba(255,255,255,0.08); margin-top: 3rem; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>RaulEnrique — Agendamento de Quiropraxia</title>
+  <link rel="stylesheet" href="style.css?v=20261219-q1">
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: rgba(20, 26, 38, 0.82);
+      --accent: #38bdf8;
+      --accent-2: #22d3ee;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #0f2942, var(--bg) 58%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem 5%;
+      background: rgba(11, 14, 20, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .logo { font-size: 1.25rem; font-weight: 700; color: var(--accent); text-decoration: none; }
+    nav { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+    nav a { color: var(--text); text-decoration: none; font-size: 0.92rem; }
+    .btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #071018; font-weight: 700; border: none; border-radius: 10px;
+      padding: 0.7rem 1.2rem; cursor: pointer; text-decoration: none;
+    }
+    .hero {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 2rem; align-items: center; padding: 3.5rem 5%; perspective: 1200px;
+    }
+    .hero h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.15; margin-bottom: 1rem; }
+    .hero p { color: var(--muted); margin-bottom: 1.5rem; }
+    .card-3d {
+      background: var(--card); border: 1px solid rgba(56,189,248,0.22);
+      border-radius: 20px; padding: 1.8rem; backdrop-filter: blur(14px);
+      transition: transform .35s ease;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .card-3d:hover { transform: rotateY(6deg) rotateX(4deg) translateY(-4px); }
+    .section { padding: 2.5rem 5%; }
+    .section h2 { font-size: 1.65rem; color: var(--accent); margin-bottom: 1.2rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem; }
+    .panel {
+      background: var(--card); border: 1px solid rgba(56,189,248,0.25);
+      border-radius: 18px; padding: 1.8rem; max-width: 720px; margin: 0 auto;
+    }
+    label { display: block; font-size: 0.9rem; color: var(--muted); margin-top: 0.8rem; }
+    input, select, textarea {
+      width: 100%; padding: 0.75rem; margin-top: 0.35rem;
+      border-radius: 10px; border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(15, 23, 42, 0.9); color: var(--text);
+    }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.9rem; }
+    #agendamento-status { margin-top: 0.9rem; font-size: 0.92rem; color: var(--accent); }
+    footer { text-align: center; padding: 2rem 5%; color: var(--muted); border-top: 1px solid rgba(255,255,255,0.08); margin-top: 3rem; }
+  </style>
 </head>
 <body>
-<header>
-  <a href="#" class="logo">RaulEnrique</a>
-  <nav>
-    <a href="#inicio">Início</a>
-    <a href="#galeria">Fotos</a>
-    <a href="#destaques">Destaques 3D</a>
-    <a href="#admin">Admin</a>
-    <a href="admin.html" class="btn">Abrir Admin</a>
-  </nav>
-</header>
+  <header>
+    <a href="#" class="logo">RaulEnrique Quiropraxia</a>
+    <nav>
+      <a href="#servicos">Atendimentos</a>
+      <a href="#agendar">Agendar</a>
+      <a href="admin.html?v=20261219-q1" class="btn">Painel Admin</a>
+    </nav>
+  </header>
 
-<main>
-  <section id="inicio" class="hero">
-    <div>
-      <h1>Experiência Moderna com Efeitos 3D e Painel Integrado</h1>
-      <p>Todos os conteúdos, fotos e informações do projeto conectados ao Firebase em tempo real.</p>
-      <a href="#galeria" class="btn">Ver Galeria</a>
-    </div>
-    <div class="card-3d" id="hero-3d">
-      <h3>Visual 3D Interativo</h3>
-      <p style="color:#94a3b8; margin-top:.5rem;">Passe o mouse ou toque para interagir com o card em perspectiva 3D.</p>
-    </div>
-  </section>
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Agendamento de Consultas de Quiropraxia</h1>
+        <p>Avaliação postural, ajustes vertebrais e acompanhamento clínico com confirmação rápida.</p>
+        <a href="#agendar" class="btn">Marcar Consulta</a>
+      </div>
+      <div class="card-3d">
+        <h3>Horários e Triagem</h3>
+        <p style="color:#94a3b8; margin-top:0.6rem;">Escolha o tipo de sessão, data, horário e descreva a queixa principal (lombar, cervical, escoliose ou retorno).</p>
+      </div>
+    </section>
 
-  <section id="destaques" class="section">
-    <h2>Destaques</h2>
-    <div class="grid" id="conteudo-dinamico">
-      <div class="card-3d"><h3>Design Responsivo</h3><p style="color:#94a3b8;">Adaptado para celular, tablet e desktop.</p></div>
-      <div class="card-3d"><h3>Som &amp; Interação</h3><p style="color:#94a3b8;">Conectado ao script <code>sound.js</code>.</p></div>
-      <div class="card-3d"><h3>Firebase Integrado</h3><p style="color:#94a3b8;">Dados sincronizados via <code>firebase-config.js</code>.</p></div>
-    </div>
-  </section>
+    <section id="servicos" class="section">
+      <h2>Modalidades de Atendimento</h2>
+      <div class="grid">
+        <div class="card-3d">
+          <h3>Avaliação Inicial</h3>
+          <p style="color:#94a3b8; margin-top:0.4rem;">Anamnese, testes ortopédicos e primeiro ajuste.</p>
+        </div>
+        <div class="card-3d">
+          <h3>Ajuste Quiroprático</h3>
+          <p style="color:#94a3b8; margin-top:0.4rem;">Sessão de manutenção para coluna, cervical e articulações.</p>
+        </div>
+        <div class="card-3d">
+          <h3>Retorno / Pós-Sessão</h3>
+          <p style="color:#94a3b8; margin-top:0.4rem;">Reavaliação de mobilidade e evolução do quadro.</p>
+        </div>
+      </div>
+    </section>
 
-  <section id="galeria" class="section">
-    <h2>Fotos e Publicações</h2>
-    <div class="grid" id="lista-fotos">
-      <!-- Os itens cadastrados no Firebase via app.js serão renderizados aqui -->
-    </div>
-  </section>
+    <section id="agendar" class="section">
+      <div class="panel">
+        <h2>Solicitar Agendamento</h2>
+        <form id="agendamento-form">
+          <div class="row">
+            <div>
+              <label for="paciente-nome">Nome completo</label>
+              <input type="text" id="paciente-nome" name="nome" required placeholder="Seu nome">
+            </div>
+            <div>
+              <label for="paciente-telefone">WhatsApp / Telefone</label>
+              <input type="tel" id="paciente-telefone" name="telefone" required placeholder="(83) 99999-9999">
+            </div>
+          </div>
 
-  <section id="admin" class="section">
-    <div class="admin-panel">
-      <h2 style="margin-bottom:1rem;">Painel Admin Integrado</h2>
-      <form id="admin-form">
-        <label for="titulo">Título</label>
-        <input type="text" id="titulo" name="titulo" placeholder="Digite o título..." required>
+          <div class="row">
+            <div>
+              <label for="servico">Tipo de consulta</label>
+              <select id="servico" name="servico" required>
+                <option value="avaliacao">Avaliação Inicial</option>
+                <option value="ajuste">Ajuste Quiroprático</option>
+                <option value="retorno">Retorno</option>
+              </select>
+            </div>
+            <div>
+              <label for="data-consulta">Data preferida</label>
+              <input type="date" id="data-consulta" name="data" required>
+            </div>
+            <div>
+              <label for="horario-consulta">Horário</label>
+              <select id="horario-consulta" name="horario" required>
+                <option value="08:00">08:00</option>
+                <option value="09:30">09:30</option>
+                <option value="11:00">11:00</option>
+                <option value="14:00">14:00</option>
+                <option value="15:30">15:30</option>
+                <option value="17:00">17:00</option>
+              </select>
+            </div>
+          </div>
 
-        <label for="descricao">Descrição</label>
-        <textarea id="descricao" name="descricao" rows="3" placeholder="Detalhes da publicação..."></textarea>
+          <label for="queixa">Queixa principal / Observações</label>
+          <textarea id="queixa" name="queixa" rows="3" placeholder="Ex.: dor na lombar há 3 dias, travamento cervical..."></textarea>
 
-        <label for="foto-url">URL da Foto</label>
-        <input type="url" id="foto-url" name="fotoUrl" placeholder="https://...">
+          <button type="submit" class="btn" style="width:100%; margin-top:1.1rem;">Confirmar Solicitação</button>
+        </form>
+        <p id="agendamento-status"></p>
+      </div>
+    </section>
+  </main>
 
-        <button type="submit" id="salvar-btn" class="btn" style="width:100%;">Salvar no Banco de Dados</button>
-      </form>
-      <p id="admin-status" style="margin-top:0.8rem; color:#94a3b8; font-size:0.9rem;"></p>
-    </div>
-  </section>
-</main>
+  <footer>
+    <p>© 2026 RaulEnrique — Quiropraxia</p>
+  </footer>
 
-<footer>
-  <p>© 2026 RaulEnrique. Todos os direitos reservados.</p>
-</footer>
-
-<!-- Scripts do projeto conectados na raiz (mesma pasta do index.html) -->
-<script src="firebase-config.js" type="module"></script>
-<script src="sound.js"></script>
-<script src="app.js" type="module"></script>
-<script src="admin.js" type="module"></script>
+  <script src="firebase-config.js?v=20261219-q1" type="module"></script>
+  <script src="sound.js?v=20261219-q1"></script>
+  <script src="app.js?v=20261219-q1" type="module"></script>
+  <script src="admin.js?v=20261219-q1" type="module"></script>
 </body>
 </html>
