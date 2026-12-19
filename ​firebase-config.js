@@ -1,14 +1,21 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-module.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
 
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "SUA_API_KEY_AQUI",
-  authDomain: "SEU_PROJETO.firebaseapp.com",
-  projectId: "SEU_PROJECT_ID",
-  storageBucket: "SEU_PROJETO.appspot.com",
-  messagingSenderId: "SEU_SENDER_ID",
-  appId: "SEU_APP_ID"
+  apiKey: "AIzaSyDKKAOOcuyNXL9m1Rpe_06l36FL7q748vQ",
+  authDomain: "raulenrique-badec.firebaseapp.com",
+  projectId: "raulenrique-badec",
+  storageBucket: "raulenrique-badec.firebasestorage.app",
+  messagingSenderId: "656940784815",
+  appId: "1:656940784815:web:b26008d249c13a737cc85a",
+  measurementId: "G-0QN184D1WN"
 };
 
-export const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app);
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
