@@ -1,1 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Raul Enrique Quiropraxia</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="topbar">
+      <h1>Painel Administrativo</h1>
+      <a href="./index.html">Ver site</a>
+    </header>
 
+    <section class="card">
+      <h2>Novo registro</h2>
+      <form id="form-item" class="form-stack">
+        <label for="campo-titulo">Título / Serviço</label>
+        <input type="text" id="campo-titulo" placeholder="Ex.: Ajuste cervical" required />
+        <button type="submit" id="btn-salvar">Salvar</button>
+      </form>
+      <p id="status-admin" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <h2>Itens cadastrados</h2>
+      <ul id="lista-itens"></ul>
+    </section>
+  </main>
+
+  <script type="module" src="./admin.js"></script>
+</body>
+</html>
