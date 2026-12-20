@@ -148,7 +148,7 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible{
 .brand{
   display:flex; align-items:center; gap:14px;
 }
-.brand img{ height:46px; width:auto; filter: drop-shadow(0 4px 14px rgba(0,0,0,.5)); }
+.brand img{ height:46px; width:auto; mix-blend-mode: screen; }
 .brand .brand-text{ display:flex; flex-direction:column; line-height:1.15; }
 .brand .brand-text b{ font-family: var(--font-display); font-size:1.3rem; color:var(--silver-100); font-weight:700; }
 .brand .brand-text span{ font-size:.72rem; letter-spacing:.14em; color:var(--ink-faint); }
@@ -235,7 +235,7 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible{
 /* ---------- auth card ---------- */
 .auth-card{ width:100%; max-width: 460px; padding: 40px 38px 34px; }
 .auth-head{ text-align:center; margin-bottom: 26px; }
-.auth-head img{ height:64px; margin-bottom:14px; filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)); }
+.auth-head img{ height:110px; margin-bottom:10px; mix-blend-mode: screen; }
 .auth-head h1{ font-size:1.6rem; }
 .auth-head p{ margin:0; font-size:.88rem; }
 .tabs{ display:flex; background: rgba(5,8,13,.5); border:1px solid var(--panel-border); border-radius:999px; padding:4px; margin-bottom:24px; }
