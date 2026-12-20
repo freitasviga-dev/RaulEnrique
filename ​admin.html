@@ -4,19 +4,38 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel Administrativo — Raul Enrique Quiropraxia</title>
-<link rel="icon" href="assets/logo.png">
+<link rel="icon" href="logo.png">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
-<div class="bg-watermark" style="--logo-url:url('assets/logo.png')"></div>
+<script>
+// === diagnóstico temporário — pode remover depois que tudo estiver funcionando ===
+function __showDebug(msg){
+  var box = document.getElementById('__debugBox');
+  if(!box){
+    box = document.createElement('div');
+    box.id = '__debugBox';
+    box.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#b00020;color:#fff;font:12px monospace;padding:10px;white-space:pre-wrap;max-height:45vh;overflow:auto;';
+    document.body.appendChild(box);
+  }
+  box.textContent += (box.textContent ? '\n\n' : '') + msg;
+}
+window.addEventListener('error', function (e) {
+  __showDebug('ERRO: ' + e.message + '\narquivo: ' + e.filename + ' linha ' + e.lineno);
+});
+window.addEventListener('unhandledrejection', function (e) {
+  __showDebug('ERRO (promise): ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+});
+</script>
+<div class="bg-watermark" style="--logo-url:url('logo.png')"></div>
 
 <!-- ======================= LOGIN DO ADMIN ======================= -->
 <div id="adminLoginView" class="admin-login-wrap">
   <div class="glass tilt auth-card" id="adminLoginCard">
     <div class="glass-glint"></div>
     <div class="auth-head">
-      <img src="assets/logo.png" alt="Logo">
+      <img src="logo.png" alt="Logo">
       <h1>Painel Administrativo</h1>
       <p>Acesso restrito ao responsável pela clínica.</p>
     </div>
@@ -41,7 +60,7 @@
 <div id="adminShell" class="admin-shell hidden">
   <nav class="admin-nav">
     <div class="brand">
-      <img src="assets/logo.png" style="height:36px;" alt="Logo">
+      <img src="logo.png" style="height:36px;" alt="Logo">
       <div class="brand-text"><b style="font-size:1.05rem;">Raul Enrique</b><span>PAINEL ADMIN</span></div>
     </div>
     <button data-sec="overview" class="active">Visão geral</button>
