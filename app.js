@@ -82,6 +82,7 @@ $("loginForm").addEventListener("submit", async (e) => {
   try {
     await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPassword").value);
     window.playSound && window.playSound("success");
+    e.target.reset();
   } catch (err) {
     $("loginError").textContent = traduzErro(err);
     window.playSound && window.playSound("error");
@@ -110,6 +111,7 @@ $("registerForm").addEventListener("submit", async (e) => {
       createdAt: serverTimestamp(),
     });
     window.playSound && window.playSound("success");
+    e.target.reset();
   } catch (err) {
     $("registerError").textContent = traduzErro(err);
     window.playSound && window.playSound("error");
