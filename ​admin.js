@@ -401,7 +401,7 @@ async function generateFichaPDF(client, triggerBtn) {
     const pageW = pdf.internal.pageSize.getWidth();
     let y = 50;
 
-    const logoData = await imageUrlToDataURL("assets/logo.png");
+    const logoData = await imageUrlToDataURL("logo.png");
     if (logoData) {
       try { pdf.addImage(logoData, "PNG", 40, y - 20, 60, 60); } catch { /* formato não suportado, segue sem logo */ }
     }
