@@ -47,6 +47,11 @@
   };
 
   // libera o AudioContext no primeiro gesto do usuário (política dos navegadores)
-  const unlock = () => { getCtx(); window.removeEventListener('pointerdown', unlock); };
-  window.addEventListener('pointerdown', unlock, { once: true });
+  const unlock = () => {
+    const c = getCtx();
+    if (c && c.state === 'suspended') c.resume();
+  };
+  ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evt) => {
+    window.addEventListener(evt, unlock, { passive: true });
+  });
 })();
