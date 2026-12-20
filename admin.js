@@ -6,7 +6,7 @@ import {
   signInWithEmailAndPassword, onAuthStateChanged, signOut,
 } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
 import {
-  doc, getDoc, setDoc, updateDoc, collection, getDocs,
+  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs,
   query, where, orderBy, limit,
 } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 
@@ -290,12 +290,35 @@ function renderClients(list) {
       <td>${c.height ? c.height + "cm" : "—"} / ${c.weight ? c.weight + "kg" : "—"}</td>
       <td>${escapeHtml(c.email)}</td>
       <td>${c.createdAt && c.createdAt.toDate ? c.createdAt.toDate().toLocaleDateString("pt-BR") : "—"}</td>
-      <td><button class="btn btn-sm btn-ghost" data-pdf>Baixar ficha</button></td>
+      <td class="flex gap-8">
+        <button class="btn btn-sm btn-ghost" data-pdf>Baixar ficha</button>
+        <button class="btn btn-sm btn-danger" data-del>Excluir</button>
+      </td>
     `;
     tr.querySelector("[data-pdf]").addEventListener("click", (e) => generateFichaPDF(c, e.target));
+    tr.querySelector("[data-del]").addEventListener("click", () => deleteClient(c));
     tbody.appendChild(tr);
   });
 }
+async function deleteClient(c) {
+  const ok = window.confirm(
+    `Remover o cadastro de "${c.name}" (${c.email})?\n\n` +
+    `Isso apaga a ficha/prontuário salvo no site. O login dele no Firebase ` +
+    `Authentication NÃO é apagado por aqui — se quiser bloquear o acesso ` +
+    `dele também, remova em Authentication > Users no Firebase Console.`
+  );
+  if (!ok) return;
+  try {
+    await deleteDoc(doc(db, "users", c.uid));
+    allClients = allClients.filter((x) => x.uid !== c.uid);
+    renderClients(allClients.filter((x) => (x.name || "").toLowerCase().includes($("clientSearch").value.trim().toLowerCase())));
+    renderOverview();
+    UI.toast("Cadastro removido.", "ok");
+  } catch {
+    UI.toast("Não foi possível remover. Verifique as regras do Firestore.", "err");
+  }
+}
+
 $("clientSearch").addEventListener("input", (e) => {
   const term = e.target.value.trim().toLowerCase();
   renderClients(allClients.filter((c) => (c.name || "").toLowerCase().includes(term)));
