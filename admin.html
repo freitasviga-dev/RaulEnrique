@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel Administrativo — Raul Enrique Quiropraxia</title>
-<link rel="icon" href="logo.png">
+<link rel="icon" href="logo-icon.png">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
@@ -28,14 +28,13 @@ window.addEventListener('unhandledrejection', function (e) {
   __showDebug('ERRO (promise): ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
 });
 </script>
-<div class="bg-watermark" style="--logo-url:url('logo.png')"></div>
 
 <!-- ======================= LOGIN DO ADMIN ======================= -->
 <div id="adminLoginView" class="admin-login-wrap">
   <div class="glass tilt auth-card" id="adminLoginCard">
     <div class="glass-glint"></div>
     <div class="auth-head">
-      <div class="logo-badge"><img src="logo.png" alt="Logo"></div>
+      <img class="logo-full" src="logo.png" alt="Logo">
       <h1>Painel Administrativo</h1>
       <p>Acesso restrito ao responsável pela clínica.</p>
     </div>
@@ -60,7 +59,7 @@ window.addEventListener('unhandledrejection', function (e) {
 <div id="adminShell" class="admin-shell hidden">
   <nav class="admin-nav">
     <div class="brand">
-      <div class="logo-badge sm"><img src="logo.png" alt="Logo"></div>
+      <div class="logo-badge"><img src="logo-icon.png" alt="Logo"></div>
       <div class="brand-text"><b style="font-size:1.05rem;">Raul Enrique</b><span>PAINEL ADMIN</span></div>
     </div>
     <button data-sec="overview" class="active">Visão geral</button>
