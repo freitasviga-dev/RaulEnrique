@@ -60,7 +60,8 @@ onAuthStateChanged(auth, async (user) => {
     $("adminLoginView").classList.remove("hidden");
     return;
   }
-  if (!ADMIN_EMAILS.includes(user.email)) {
+  const emailOk = ADMIN_EMAILS.map((e) => e.toLowerCase()).includes((user.email || "").toLowerCase());
+  if (!emailOk) {
     $("adminLoginError").textContent = "Este e-mail não tem acesso ao painel administrativo.";
     await signOut(auth);
     return;
