@@ -1,34 +1,150 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin — Raul Enrique Quiropraxia</title>
-  <link rel="stylesheet" href="./style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel Administrativo — Raul Enrique Quiropraxia</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
-  <main class="container">
-    <header class="topbar">
-      <h1>Painel Administrativo</h1>
-      <a href="./index.html">Ver site</a>
-    </header>
+<div class="bg-watermark" style="--logo-url:url('assets/logo.png')"></div>
 
-    <section class="card">
-      <h2>Novo registro</h2>
-      <form id="form-item" class="form-stack">
-        <label for="campo-titulo">Título / Serviço</label>
-        <input type="text" id="campo-titulo" placeholder="Ex.: Ajuste cervical" required />
-        <button type="submit" id="btn-salvar">Salvar</button>
-      </form>
-      <p id="status-admin" aria-live="polite"></p>
+<!-- ======================= LOGIN DO ADMIN ======================= -->
+<div id="adminLoginView" class="admin-login-wrap">
+  <div class="glass tilt auth-card" id="adminLoginCard">
+    <div class="glass-glint"></div>
+    <div class="auth-head">
+      <img src="assets/logo.png" alt="Logo">
+      <h1>Painel Administrativo</h1>
+      <p>Acesso restrito ao responsável pela clínica.</p>
+    </div>
+    <form id="adminLoginForm" novalidate>
+      <div class="field">
+        <label for="adminEmail">E-mail</label>
+        <input type="email" id="adminEmail" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="adminPassword">Senha</label>
+        <input type="password" id="adminPassword" autocomplete="current-password" required>
+      </div>
+      <div class="error-text" id="adminLoginError"></div>
+      <button class="btn btn-primary btn-block" type="submit" id="adminLoginSubmit">
+        <span>Entrar</span><span class="spinner hidden"></span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ======================= PAINEL ======================= -->
+<div id="adminShell" class="admin-shell hidden">
+  <nav class="admin-nav">
+    <div class="brand">
+      <img src="assets/logo.png" style="height:36px;" alt="Logo">
+      <div class="brand-text"><b style="font-size:1.05rem;">Raul Enrique</b><span>PAINEL ADMIN</span></div>
+    </div>
+    <button data-sec="overview" class="active">Visão geral</button>
+    <button data-sec="schedule">Agenda &amp; horários</button>
+    <button data-sec="services">Serviços</button>
+    <button data-sec="promotions">Promoções</button>
+    <button data-sec="clients">Clientes</button>
+    <button data-sec="appointments">Agendamentos</button>
+    <div class="nav-bottom">
+      <button id="adminLogoutBtn">Sair</button>
+    </div>
+  </nav>
+
+  <main class="admin-main">
+    <!-- ---------- visão geral ---------- -->
+    <section id="sec-overview" class="admin-section">
+      <div class="admin-head"><h1>Visão geral</h1></div>
+      <div class="stat-row">
+        <div class="glass stat-card tilt"><div class="num" id="statClients">0</div><div class="lbl">Clientes cadastrados</div></div>
+        <div class="glass stat-card tilt"><div class="num" id="statPending">0</div><div class="lbl">Agendamentos pendentes</div></div>
+        <div class="glass stat-card tilt"><div class="num" id="statConfirmed">0</div><div class="lbl">Confirmados</div></div>
+        <div class="glass stat-card tilt"><div class="num" id="statRevenue">R$ 0</div><div class="lbl">Previsto (pendentes + confirmados)</div></div>
+      </div>
+      <div class="glass panel">
+        <h3>Últimos agendamentos</h3>
+        <div class="table-wrap"><table class="data-table" id="recentApptTable"><thead>
+          <tr><th>Cliente</th><th>Serviço</th><th>Data</th><th>Horário</th><th>Status</th></tr>
+        </thead><tbody></tbody></table></div>
+      </div>
     </section>
 
-    <section class="card">
-      <h2>Itens cadastrados</h2>
-      <ul id="lista-itens"></ul>
+    <!-- ---------- agenda ---------- -->
+    <section id="sec-schedule" class="admin-section hidden">
+      <div class="admin-head"><h1>Agenda &amp; horários</h1></div>
+      <div class="glass panel">
+        <h3>Dias de atendimento</h3>
+        <div class="chip-list" id="workDaysWrap"></div>
+      </div>
+      <div class="glass panel">
+        <h3>Horários disponíveis</h3>
+        <div class="chip-list" id="timeSlotsWrap" style="margin-bottom:14px;"></div>
+        <div class="inline-form">
+          <div class="field"><label>Novo horário</label><input type="time" id="newSlotInput"></div>
+          <button class="btn btn-ghost" id="addSlotBtn" type="button">Adicionar</button>
+        </div>
+      </div>
+      <div class="glass panel">
+        <h3>Datas bloqueadas / feriados</h3>
+        <div class="chip-list" id="blockedDatesWrap" style="margin-bottom:14px;"></div>
+        <div class="inline-form">
+          <div class="field"><label>Nova data bloqueada</label><input type="date" id="newBlockedInput"></div>
+          <button class="btn btn-ghost" id="addBlockedBtn" type="button">Adicionar</button>
+        </div>
+      </div>
+      <button class="btn btn-accent" id="saveScheduleBtn">Salvar agenda</button>
+    </section>
+
+    <!-- ---------- serviços ---------- -->
+    <section id="sec-services" class="admin-section hidden">
+      <div class="admin-head"><h1>Serviços oferecidos</h1><button class="btn btn-accent btn-sm" id="addServiceBtn" type="button">+ Novo serviço</button></div>
+      <div id="servicesList"></div>
+      <button class="btn btn-accent" id="saveServicesBtn" style="margin-top:10px;">Salvar serviços</button>
+    </section>
+
+    <!-- ---------- promoções ---------- -->
+    <section id="sec-promotions" class="admin-section hidden">
+      <div class="admin-head"><h1>Promoções</h1><button class="btn btn-accent btn-sm" id="addPromoBtn" type="button">+ Nova promoção</button></div>
+      <div id="promotionsList"></div>
+      <button class="btn btn-accent" id="savePromotionsBtn" style="margin-top:10px;">Salvar promoções</button>
+    </section>
+
+    <!-- ---------- clientes ---------- -->
+    <section id="sec-clients" class="admin-section hidden">
+      <div class="admin-head">
+        <h1>Clientes cadastrados</h1>
+        <div class="search-box"><input type="text" id="clientSearch" placeholder="Filtrar por nome..."></div>
+      </div>
+      <p class="muted" id="clientsCountLabel" style="margin:-6px 0 14px;"></p>
+      <div class="table-wrap"><table class="data-table" id="clientsTable"><thead>
+        <tr><th>Nome</th><th>Idade</th><th>Altura/Peso</th><th>E-mail</th><th>Cadastro</th><th>Ficha</th></tr>
+      </thead><tbody></tbody></table></div>
+    </section>
+
+    <!-- ---------- agendamentos ---------- -->
+    <section id="sec-appointments" class="admin-section hidden">
+      <div class="admin-head">
+        <h1>Agendamentos</h1>
+        <select id="apptStatusFilter" style="padding:9px 14px;border-radius:999px;background:rgba(5,8,13,.5);border:1px solid var(--panel-border);color:var(--ink);">
+          <option value="">Todos os status</option>
+          <option value="pendente">Pendentes</option>
+          <option value="confirmado">Confirmados</option>
+          <option value="cancelado">Cancelados</option>
+        </select>
+      </div>
+      <div class="table-wrap"><table class="data-table" id="apptTable"><thead>
+        <tr><th>Cliente</th><th>Serviço</th><th>Data</th><th>Horário</th><th>Valor</th><th>Status</th><th>Ações</th></tr>
+      </thead><tbody></tbody></table></div>
     </section>
   </main>
+</div>
 
-  <script type="module" src="./admin.js"></script>
+<script src="sound.js"></script>
+<script src="ui.js"></script>
+<script type="module" src="admin.js"></script>
 </body>
 </html>
