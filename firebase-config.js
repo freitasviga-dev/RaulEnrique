@@ -44,5 +44,5 @@ isSupported()
    manualmente, uma única vez).
    ------------------------------------------------------- */
 export const ADMIN_EMAILS = [
-  "raulenrique@exemplo.com", // <-- TROQUE pelo seu e-mail de administrador
+  "RaulEnrique10@gmail.com",
 ];
