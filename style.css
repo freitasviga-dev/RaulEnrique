@@ -88,10 +88,26 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible{
   filter: brightness(1.25);
   mix-blend-mode: screen;
   pointer-events:none;
+  -webkit-mask-image: radial-gradient(circle at 50% 18%, #000 0%, #000 38%, transparent 70%);
+  mask-image: radial-gradient(circle at 50% 18%, #000 0%, #000 38%, transparent 70%);
 }
 @media (max-width: 760px){
   .bg-watermark{ background-position: 50% 2%; background-size: 92vw; opacity:.13; }
 }
+
+/* ---------- selo redondo da logo ---------- */
+.logo-badge{
+  width:110px; height:110px; border-radius:50%;
+  background: radial-gradient(circle at 35% 30%, #151d2b, #080b11 72%);
+  border: 1px solid var(--panel-border-bright);
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden; margin: 0 auto 10px;
+  box-shadow: 0 10px 30px -12px rgba(0,0,0,.65), inset 0 0 0 1px rgba(255,255,255,.04);
+  flex-shrink:0;
+}
+.logo-badge img{ width:76%; height:76%; object-fit:contain; mix-blend-mode:screen; }
+.logo-badge.sm{ width:46px; height:46px; margin:0; }
+@media (max-width:440px){ .logo-badge{ width:86px; height:86px; } }
 
 /* ---------- layout shells ---------- */
 .page{
@@ -149,7 +165,7 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible{
 .brand{
   display:flex; align-items:center; gap:14px;
 }
-.brand img{ height:46px; width:auto; mix-blend-mode: screen; }
+
 .brand .brand-text{ display:flex; flex-direction:column; line-height:1.15; }
 .brand .brand-text b{ font-family: var(--font-display); font-size:1.3rem; color:var(--silver-100); font-weight:700; }
 .brand .brand-text span{ font-size:.72rem; letter-spacing:.14em; color:var(--ink-faint); }
@@ -236,7 +252,7 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible{
 /* ---------- auth card ---------- */
 .auth-card{ width:100%; max-width: 460px; padding: 40px 38px 34px; }
 .auth-head{ text-align:center; margin-bottom: 26px; }
-.auth-head img{ height:110px; margin-bottom:10px; mix-blend-mode: screen; }
+
 .auth-head h1{ font-size:1.6rem; }
 .auth-head p{ margin:0; font-size:.88rem; }
 .tabs{ display:flex; background: rgba(5,8,13,.5); border:1px solid var(--panel-border); border-radius:999px; padding:4px; margin-bottom:24px; }
@@ -434,7 +450,6 @@ table.data-table tr:last-child td{ border-bottom:none; }
 @media (max-width: 440px){
   body{ font-size: 14.5px; }
   .auth-card{ padding: 26px 16px; }
-  .auth-head img{ height: 86px; }
   .field-row{ grid-template-columns: 1fr 1fr; }
   .stat-row{ grid-template-columns: 1fr 1fr; }
   .btn{ padding: 11px 16px; font-size:.86rem; }
