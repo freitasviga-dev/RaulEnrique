@@ -1,175 +1,213 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
-  <title>RaulEnrique — Agendamento de Quiropraxia</title>
-  <link rel="stylesheet" href="style.css?v=20261219-q1">
-  <style>
-    :root {
-      --bg: #0b0e14;
-      --card: rgba(20, 26, 38, 0.82);
-      --accent: #38bdf8;
-      --accent-2: #22d3ee;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #0f2942, var(--bg) 58%);
-      color: var(--text);
-      min-height: 100vh;
-    }
-    header {
-      position: sticky; top: 0; z-index: 50;
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 1rem 5%;
-      background: rgba(11, 14, 20, 0.88);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
-    .logo { font-size: 1.25rem; font-weight: 700; color: var(--accent); text-decoration: none; }
-    nav { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
-    nav a { color: var(--text); text-decoration: none; font-size: 0.92rem; }
-    .btn {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #071018; font-weight: 700; border: none; border-radius: 10px;
-      padding: 0.7rem 1.2rem; cursor: pointer; text-decoration: none;
-    }
-    .hero {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 2rem; align-items: center; padding: 3.5rem 5%; perspective: 1200px;
-    }
-    .hero h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.15; margin-bottom: 1rem; }
-    .hero p { color: var(--muted); margin-bottom: 1.5rem; }
-    .card-3d {
-      background: var(--card); border: 1px solid rgba(56,189,248,0.22);
-      border-radius: 20px; padding: 1.8rem; backdrop-filter: blur(14px);
-      transition: transform .35s ease;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
-    }
-    .card-3d:hover { transform: rotateY(6deg) rotateX(4deg) translateY(-4px); }
-    .section { padding: 2.5rem 5%; }
-    .section h2 { font-size: 1.65rem; color: var(--accent); margin-bottom: 1.2rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem; }
-    .panel {
-      background: var(--card); border: 1px solid rgba(56,189,248,0.25);
-      border-radius: 18px; padding: 1.8rem; max-width: 720px; margin: 0 auto;
-    }
-    label { display: block; font-size: 0.9rem; color: var(--muted); margin-top: 0.8rem; }
-    input, select, textarea {
-      width: 100%; padding: 0.75rem; margin-top: 0.35rem;
-      border-radius: 10px; border: 1px solid rgba(255,255,255,0.14);
-      background: rgba(15, 23, 42, 0.9); color: var(--text);
-    }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.9rem; }
-    #agendamento-status { margin-top: 0.9rem; font-size: 0.92rem; color: var(--accent); }
-    footer { text-align: center; padding: 2rem 5%; color: var(--muted); border-top: 1px solid rgba(255,255,255,0.08); margin-top: 3rem; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raul Enrique Quiropraxia — Agendamento</title>
+<meta name="description" content="Agende sua sessão de quiropraxia com Raul Enrique. Avaliação, ajustes e reabilitação com atendimento personalizado.">
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <a href="#" class="logo">RaulEnrique Quiropraxia</a>
-    <nav>
-      <a href="#servicos">Atendimentos</a>
-      <a href="#agendar">Agendar</a>
-      <a href="admin.html?v=20261219-q1" class="btn">Painel Admin</a>
-    </nav>
-  </header>
+<div class="bg-watermark" style="--logo-url:url('assets/logo.png')"></div>
 
-  <main>
-    <section class="hero">
+<!-- ======================= AUTENTICAÇÃO ======================= -->
+<div id="authView" class="page">
+  <div class="center-screen">
+    <div class="glass tilt auth-card" id="authCard">
+      <div class="glass-glint"></div>
+      <div class="auth-head">
+        <img src="assets/logo.png" alt="Logo Raul Enrique Quiropraxia">
+        <h1>Raul Enrique Quiropraxia</h1>
+        <p>Entre com sua conta ou cadastre-se para agendar sua sessão.</p>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active" data-tab="login">Entrar</div>
+        <div class="tab" data-tab="register">Criar conta</div>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginEmail">E-mail</label>
+          <input type="email" id="loginEmail" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="loginPassword">Senha</label>
+          <input type="password" id="loginPassword" autocomplete="current-password" required>
+        </div>
+        <div class="error-text" id="loginError"></div>
+        <button class="btn btn-primary btn-block" type="submit" id="loginSubmit">
+          <span>Entrar</span><span class="spinner hidden"></span>
+        </button>
+      </form>
+
+      <form id="registerForm" class="hidden" novalidate>
+        <div class="field">
+          <label for="regName">Nome completo</label>
+          <input type="text" id="regName" autocomplete="name" required>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="regHeight">Altura (cm)</label>
+            <input type="number" id="regHeight" min="50" max="250" required>
+          </div>
+          <div class="field">
+            <label for="regWeight">Peso (kg)</label>
+            <input type="number" id="regWeight" min="10" max="400" required>
+          </div>
+          <div class="field">
+            <label for="regAge">Idade</label>
+            <input type="number" id="regAge" min="1" max="120" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="regEmail">E-mail</label>
+          <input type="email" id="regEmail" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="regPassword">Senha (mín. 6 caracteres)</label>
+          <input type="password" id="regPassword" minlength="6" autocomplete="new-password" required>
+        </div>
+        <div class="error-text" id="registerError"></div>
+        <button class="btn btn-primary btn-block" type="submit" id="registerSubmit">
+          <span>Criar conta e agendar</span><span class="spinner hidden"></span>
+        </button>
+      </form>
+
+      <div class="auth-foot">
+        <button class="btn-google" id="googleReviewBtnAuth" type="button">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6L22 9.3l-5 4.8 1.3 7-6.3-3.6L5.7 21l1.3-7-5-4.8 7.1-0.7z"/></svg>
+          Avaliar no Google
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= PAINEL DO CLIENTE ======================= -->
+<div id="dashView" class="page hidden">
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <img src="assets/logo.png" alt="Logo">
+        <div class="brand-text"><b>Raul Enrique</b><span>QUIROPRAXIA</span></div>
+      </div>
+      <div class="actions">
+        <button class="btn-google" id="googleReviewBtnDash" type="button">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6L22 9.3l-5 4.8 1.3 7-6.3-3.6L5.7 21l1.3-7-5-4.8 7.1-0.7z"/></svg>
+          Avaliar
+        </button>
+        <button class="btn btn-ghost btn-sm" id="logoutBtn">Sair</button>
+      </div>
+    </div>
+
+    <div class="hero-row">
       <div>
-        <h1>Agendamento de Consultas de Quiropraxia</h1>
-        <p>Avaliação postural, ajustes vertebrais e acompanhamento clínico com confirmação rápida.</p>
-        <a href="#agendar" class="btn">Marcar Consulta</a>
+        <h1>Olá, <span id="welcomeName">—</span></h1>
+        <p class="welcome-sub">Escolha um serviço, depois a data e o horário para agendar sua sessão.</p>
       </div>
-      <div class="card-3d">
-        <h3>Horários e Triagem</h3>
-        <p style="color:#94a3b8; margin-top:0.6rem;">Escolha o tipo de sessão, data, horário e descreva a queixa principal (lombar, cervical, escoliose ou retorno).</p>
-      </div>
-    </section>
+    </div>
 
-    <section id="servicos" class="section">
-      <h2>Modalidades de Atendimento</h2>
-      <div class="grid">
-        <div class="card-3d">
-          <h3>Avaliação Inicial</h3>
-          <p style="color:#94a3b8; margin-top:0.4rem;">Anamnese, testes ortopédicos e primeiro ajuste.</p>
+    <div id="promoStrip"></div>
+
+    <div class="section-title"><h2>Serviços disponíveis</h2><span id="servicesCount"></span></div>
+    <div class="grid-services" id="servicesGrid"></div>
+
+    <div id="bookingSectionTitle" class="section-title hidden"><h2>Data e horário</h2></div>
+    <div id="bookingGrid" class="booking-grid hidden">
+      <div class="glass booking-panel tilt">
+        <div class="glass-glint"></div>
+        <div class="field">
+          <label for="dateInput">Data da sessão</label>
+          <input type="date" id="dateInput">
         </div>
-        <div class="card-3d">
-          <h3>Ajuste Quiroprático</h3>
-          <p style="color:#94a3b8; margin-top:0.4rem;">Sessão de manutenção para coluna, cervical e articulações.</p>
-        </div>
-        <div class="card-3d">
-          <h3>Retorno / Pós-Sessão</h3>
-          <p style="color:#94a3b8; margin-top:0.4rem;">Reavaliação de mobilidade e evolução do quadro.</p>
+        <div class="field">
+          <label>Horário</label>
+          <div class="slots" id="slotsWrap"><p class="muted">Selecione uma data para ver os horários.</p></div>
         </div>
       </div>
-    </section>
-
-    <section id="agendar" class="section">
-      <div class="panel">
-        <h2>Solicitar Agendamento</h2>
-        <form id="agendamento-form">
-          <div class="row">
-            <div>
-              <label for="paciente-nome">Nome completo</label>
-              <input type="text" id="paciente-nome" name="nome" required placeholder="Seu nome">
-            </div>
-            <div>
-              <label for="paciente-telefone">WhatsApp / Telefone</label>
-              <input type="tel" id="paciente-telefone" name="telefone" required placeholder="(83) 99999-9999">
-            </div>
-          </div>
-
-          <div class="row">
-            <div>
-              <label for="servico">Tipo de consulta</label>
-              <select id="servico" name="servico" required>
-                <option value="avaliacao">Avaliação Inicial</option>
-                <option value="ajuste">Ajuste Quiroprático</option>
-                <option value="retorno">Retorno</option>
-              </select>
-            </div>
-            <div>
-              <label for="data-consulta">Data preferida</label>
-              <input type="date" id="data-consulta" name="data" required>
-            </div>
-            <div>
-              <label for="horario-consulta">Horário</label>
-              <select id="horario-consulta" name="horario" required>
-                <option value="08:00">08:00</option>
-                <option value="09:30">09:30</option>
-                <option value="11:00">11:00</option>
-                <option value="14:00">14:00</option>
-                <option value="15:30">15:30</option>
-                <option value="17:00">17:00</option>
-              </select>
-            </div>
-          </div>
-
-          <label for="queixa">Queixa principal / Observações</label>
-          <textarea id="queixa" name="queixa" rows="3" placeholder="Ex.: dor na lombar há 3 dias, travamento cervical..."></textarea>
-
-          <button type="submit" class="btn" style="width:100%; margin-top:1.1rem;">Confirmar Solicitação</button>
-        </form>
-        <p id="agendamento-status"></p>
+      <div class="glass booking-panel tilt">
+        <div class="glass-glint"></div>
+        <h3>Resumo do agendamento</h3>
+        <div id="summaryBox">
+          <p class="muted">Selecione serviço, data e horário.</p>
+        </div>
+        <div class="field" style="margin-top:14px;">
+          <label for="bookingObs">Observações (opcional)</label>
+          <textarea id="bookingObs" placeholder="Algo que queira adiantar sobre esta sessão específica..."></textarea>
+        </div>
+        <button class="btn btn-accent btn-block" id="confirmBookingBtn" disabled>Revisar e confirmar</button>
       </div>
-    </section>
-  </main>
+    </div>
 
-  <footer>
-    <p>© 2026 RaulEnrique — Quiropraxia</p>
-  </footer>
+    <div class="glass review-strip tilt">
+      <div class="glass-glint"></div>
+      <div><h3 style="margin-bottom:4px;">Gostou do atendimento?</h3><p style="margin:0;">Sua avaliação ajuda outros pacientes a nos encontrar.</p></div>
+      <button class="btn-google" id="googleReviewBtnFooter" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6L22 9.3l-5 4.8 1.3 7-6.3-3.6L5.7 21l1.3-7-5-4.8 7.1-0.7z"/></svg>
+        Avaliar no Google
+      </button>
+    </div>
+  </div>
+  <footer class="site-foot">Raul Enrique Quiropraxia — seus dados são protegidos e usados apenas para o seu atendimento.</footer>
+</div>
 
-  <script src="firebase-config.js?v=20261219-q1" type="module"></script>
-  <script src="sound.js?v=20261219-q1"></script>
-  <script src="app.js?v=20261219-q1" type="module"></script>
-  <script src="admin.js?v=20261219-q1" type="module"></script>
+<!-- ======================= MODAL: FICHA DE ANAMNESE (uma única vez) ======================= -->
+<div class="modal-backdrop hidden" id="questModal">
+  <div class="glass modal" id="questModalCard">
+    <div class="modal-head">
+      <div>
+        <h2 style="margin-bottom:2px;">Antes do seu primeiro agendamento</h2>
+        <p style="margin:0;font-size:.85rem;">Essas respostas montam seu prontuário e aparecem só uma vez.</p>
+      </div>
+    </div>
+    <form id="questForm">
+      <div class="field">
+        <label>1. Qual o motivo principal do seu agendamento?</label>
+        <input type="text" id="q1" placeholder="Ex.: dor crônica, check-up, pós-treino..." required>
+      </div>
+      <div class="field">
+        <label>2. Onde você sente a dor ou desconforto?</label>
+        <input type="text" id="q2" placeholder="Ex.: lombar, cervical, ombro direito..." required>
+      </div>
+      <div class="field">
+        <label>3. Como você descreveria suas principais dores ou sintomas?</label>
+        <textarea id="q3" placeholder="Ex.: dor em pontada ao sentar, formigamento no braço..." required></textarea>
+      </div>
+      <div class="field">
+        <label>4. Qual a intensidade da dor? (<span id="q4Val">5</span>/10)</label>
+        <input type="range" id="q4" min="0" max="10" value="5">
+      </div>
+      <div class="field">
+        <label>5. Qual sua maior dificuldade para se movimentar no dia a dia?</label>
+        <textarea id="q5" placeholder="Ex.: dificuldade para abaixar, ficar muito tempo em pé..." required></textarea>
+      </div>
+      <div class="field">
+        <label>Observações (fique à vontade)</label>
+        <textarea id="qObs" placeholder="Qualquer outra informação que queira compartilhar..."></textarea>
+      </div>
+      <div class="error-text" id="questError"></div>
+      <button class="btn btn-primary btn-block" type="submit" id="questSubmit">
+        <span>Salvar e continuar</span><span class="spinner hidden"></span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ======================= MODAL: CONFIRMAÇÃO + PAGAMENTO ======================= -->
+<div class="modal-backdrop hidden" id="confirmModal">
+  <div class="glass modal" id="confirmModalCard">
+    <div class="modal-head">
+      <h2 id="confirmModalTitle">Confirmar agendamento</h2>
+      <button class="modal-close" id="confirmModalClose" aria-label="Fechar">&times;</button>
+    </div>
+    <div id="confirmModalBody"></div>
+  </div>
+</div>
+
+<script src="sound.js"></script>
+<script src="ui.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
