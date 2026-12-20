@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
+
+    // IMPORTANTE: troque pelo(s) mesmo(s) e-mail(s) usados em ADMIN_EMAILS (firebase-config.js)
+    // (comparação sempre em minúsculas, para não dar diferença de maiúscula/minúscula)
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email.lower() in [
+        'raulenrique10@gmail.com'
+      ];
+    }
+
+    // Perfil de cada cliente (nome, altura, peso, idade, ficha de anamnese)
+    match /users/{uid} {
+      allow read:   if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid);
+      allow update: if isOwner(uid) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Agendamentos: o cliente só lê/cria os seus; o admin lê/edita todos
+    match /appointments/{id} {
+      allow read:   if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // Horários ocupados por data (sem identificar o paciente) — usado para montar a agenda
+    match /availability/{date} {
+      allow read:  if isSignedIn();
+      allow write: if isSignedIn();
+    }
+
+    // Serviços, agenda de trabalho e promoções — qualquer logado lê, só o admin edita
+    match /config/{doc} {
+      allow read:  if isSignedIn();
+      allow write: if isAdmin();
+    }
+  }
+}
