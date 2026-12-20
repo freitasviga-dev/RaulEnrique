@@ -427,14 +427,13 @@ async function generateFichaPDF(client, triggerBtn) {
 
     const logoData = await imageUrlToDataURL("logo.png");
     if (logoData) {
-      try { pdf.addImage(logoData, "PNG", 40, y - 20, 60, 60); } catch { /* formato não suportado, segue sem logo */ }
+      // logo real é bem mais larga que alta (≈2.4:1) — mantém a proporção certa
+      try { pdf.addImage(logoData, "PNG", 40, y - 24, 150, 63); } catch { /* formato não suportado, segue sem logo */ }
     }
-    pdf.setFont("times", "bold"); pdf.setFontSize(18);
-    pdf.text("Raul Enrique Quiropraxia", 112, y);
     pdf.setFont("helvetica", "normal"); pdf.setFontSize(10); pdf.setTextColor(90);
-    pdf.text("Ficha técnica do paciente — gerada em " + new Date().toLocaleString("pt-BR"), 112, y + 16);
+    pdf.text("Ficha técnica do paciente — gerada em " + new Date().toLocaleString("pt-BR"), 40, y + 52);
     pdf.setTextColor(0);
-    y += 60;
+    y += 78;
 
     pdf.setDrawColor(200); pdf.line(40, y, pageW - 40, y); y += 24;
 
