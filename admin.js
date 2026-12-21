@@ -354,6 +354,8 @@ $("saveAboutBtn").addEventListener("click", async () => {
       await uploadBytes(sref, aboutPhotoFile);
       photoUrl = await getDownloadURL(sref);
     }
+    const manualPath = $("aboutPhotoManualInput").value.trim();
+    if (manualPath) photoUrl = manualPath;
     const data = {
       bio: $("aboutBioInput").value.trim(),
       bioExtended: $("aboutExtendedInput").value.trim(),
@@ -438,6 +440,27 @@ $("galleryUploadBtn").addEventListener("click", async () => {
   }finally{
     $("galleryUploadBtn").disabled = false;
   }
+});
+
+$("galleryManualAddBtn").addEventListener("click", async () => {
+  const path = $("galleryManualPath").value.trim();
+  if (!path){ window.UI.toast("Informe o caminho do arquivo ou um link direto.", "err"); return; }
+  try{
+    galleryState.push({
+      id: "g"+Date.now(),
+      type: $("galleryManualType").value,
+      url: path,
+      path: null,
+      title: $("galleryManualTitle").value.trim(),
+      testimonialText: $("galleryManualTestimonial").value.trim(),
+      testimonialAuthor: $("galleryManualAuthor").value.trim()
+    });
+    await setDoc(doc(db,"config","gallery"), { items: galleryState });
+    $("galleryManualPath").value = ""; $("galleryManualTitle").value = ""; $("galleryManualTestimonial").value = ""; $("galleryManualAuthor").value = "";
+    window.playSound && window.playSound("success");
+    window.UI.toast("Item adicionado à galeria.", "ok");
+    renderGalleryAdmin();
+  }catch(e){ window.UI.toast("Erro ao salvar. Confira se o firestore.rules foi publicado.", "err"); }
 });
 
 /* ======================= NOTIFICAÇÕES ======================= */
