@@ -1,85 +1,77 @@
-# Raul Enrique Quiropraxia — Site de Agendamentos
+# Site Raul Enrique Quiropraxia — guia de configuração
 
-Site completo de agendamento online (cliente) + painel administrativo, pronto para
-GitHub Pages (ou qualquer hospedagem estática) com Firebase (Auth + Firestore).
+Este arquivo tem todos os passos para o site funcionar 100%. Leia uma vez até o fim antes de subir os arquivos.
 
-## Arquivos
+## 1. Subir os arquivos no GitHub
 
-| Arquivo              | Função |
-|-----------------------|--------|
-| `index.html`          | Login/cadastro do cliente + agendamento |
-| `app.js`              | Lógica do site do cliente |
-| `admin.html`          | Painel administrativo |
-| `admin.js`            | Lógica do painel administrativo |
-| `firebase-config.js`  | Conexão com o Firebase (já preenchida com seu projeto) |
-| `style.css`           | Visual (vidro/3D, paleta prata + azul-noturno) |
-| `sound.js`            | Efeitos sonoros (gerados por código, sem arquivos de áudio) |
-| `ui.js`               | Efeito 3D ao passar o mouse, toasts e modais |
-| `firestore.rules`     | Regras de segurança — cole no Console do Firebase |
-| `logo.png`     | Sua logo (já está no repositório) |
+Suba **todos** os arquivos desta pasta para a raiz do repositório `RaulEnrique`, substituindo os antigos (incluindo `logo.png`, `logo-icon.png`, `.nojekyll` se ainda não tiver). Espere o deploy do GitHub Pages terminar (aba **Actions**, ícone ✅) antes de testar.
 
-## Passo a passo para colocar no ar
+## 2. Firebase Console — passo a passo
 
-1. **Suba todos estes arquivos** para a raiz do repositório `RaulEnrique`
-   (substituindo os antigos `app.js`, `admin.html`, `admin.js`, `firebase-config.js`,
-   `index.html`, `style.css`; os arquivos `sound.js`, `ui.js`, `firestore.rules` e
-   `README.md` são novos).
+Acesse [console.firebase.google.com](https://console.firebase.google.com), abra o projeto **raulenrique-badec**.
 
-2. **Ative o login por e-mail/senha**
-   Firebase Console → *Authentication* → *Sign-in method* → ative **E-mail/senha**.
+### 2.1 Authentication
+- **Authentication → Sign-in method** → ative **E-mail/senha**.
+- **Authentication → Users → Add user** → crie seu login de administrador (o que você já usa: `RaulEnrique10@gmail.com` / sua senha).
 
-3. **Crie o Firestore** (se ainda não existir)
-   Firebase Console → *Firestore Database* → criar banco (modo produção).
+### 2.2 Firestore Database
+- **Firestore Database** → crie o banco, se ainda não existir (modo produção).
+- Aba **Regras** → apague tudo e cole o conteúdo do arquivo `firestore.rules` → **Publicar**.
 
-4. **Cole as regras de segurança**
-   Firestore → aba *Regras* → cole o conteúdo de `firestore.rules` → *Publicar*.
+### 2.3 Storage (NOVO — necessário para a galeria de fotos/vídeos e os relatórios em PDF)
+- Menu lateral → **Storage** → **Get started** (ative, se ainda não tiver ativado).
+- Aba **Rules** → apague tudo e cole o conteúdo do arquivo `storage.rules` → **Publicar**.
 
-5. **Crie o seu usuário administrador**
-   Authentication → *Users* → *Add user* → cadastre o e-mail/senha que você mesmo
-   vai usar para entrar em `admin.html` (esse login é só seu, não é o cadastro
-   dos clientes).
+### 2.4 Conferir o e-mail do admin em 2 lugares
+Se algum dia trocar o e-mail de administrador, ele precisa ser alterado em **dois arquivos** (sempre juntos):
+- `firebase-config.js` → array `ADMIN_EMAILS`
+- `firestore.rules` **e** `storage.rules` → dentro de `isAdmin()`
 
-6. **Diga ao código qual e-mail é o administrador** — edite em dois lugares:
-   - `firebase-config.js` → array `ADMIN_EMAILS`
-   - `firestore.rules` → dentro da função `isAdmin()`
-   Troque `raulenrique@exemplo.com` pelo e-mail que você cadastrou no passo 5
-   (nos dois arquivos, com o mesmo e-mail).
+## 3. Primeiro acesso ao painel — "ligar" os dados do site
 
-7. **Abra `admin.html` uma vez** e clique em **Salvar agenda**, **Salvar
-   serviços** e **Salvar promoções** em cada aba — isso grava no Firestore os
-   valores padrão (ou os que você já tiver ajustado), para o site do cliente
-   passar a usá-los.
+Abra `admin.html`, entre com seu login de administrador, e clique **uma vez** em cada botão "Salvar" de cada seção (Agenda, Serviços, Descontos, Promoções, Sobre mim). Isso grava os valores padrão no Firestore. Sem isso, o site usa valores de exemplo só na memória (funciona, mas é melhor você revisar e salvar os seus próprios).
 
-Pronto — `index.html` é a página que você divulga para os pacientes, e
-`admin.html` é só sua.
+Pontos importantes dentro do painel:
 
-## O que já vem configurado
+- **Agenda & horários**: clique nos dias do calendário para abrir (verde) ou fechar (cinza) o agendamento. Isso é por **data específica**, não por dia da semana — você controla exatamente quais dias os clientes podem marcar. O campo "Tolerância de atraso" é opcional: se preencher, por exemplo, 40 minutos, a mensagem do WhatsApp do cliente mostra uma janela ("entre 8:00 e 8:40") em vez de um horário fixo.
+- **Descontos**: até 3 faixas. Quando o cliente atinge aquele número de sessão (2ª, 3ª, etc.), o desconto aparece sozinho no resumo do cliente e na mensagem do WhatsApp.
+- **Galeria & depoimentos**: suba fotos e vídeos de atendimentos com depoimentos — aparecem automaticamente na página de login e no painel do cliente.
+- **Financeiro**: totais e um botão **"Gerar relatório da semana"** que cria um PDF com os agendamentos confirmados/finalizados dos últimos 7 dias e guarda na lista de relatórios (filtrável por mês).
 
-- **WhatsApp**: mensagens de agendamento vão para `5583981370049`.
-- **Avaliação no Google**: botões na página de login, no painel do cliente e no
-  rodapé apontam para o seu link do Google Negócio.
-- **Serviços padrão**: Avaliação e Ajuste Completo (R$150), Sessão Express de
-  Manutenção (R$110) e Protocolo Integrado de Reabilitação (R$220) — ajuste
-  nomes, preços e descrições a qualquer momento na aba **Serviços** do painel.
-- **Horários padrão**: segunda a sábado, 08:00–17:00 (ajustável na aba
-  **Agenda**).
+## 4. Sobre 3 coisas que foram simplificadas (e por quê)
 
-## Como o fluxo funciona
+**a) "Zerar tudo sozinho todo domingo 23:59"**
+O plano gratuito do Firebase não permite rodar código agendado automaticamente (isso existe, mas é um recurso pago — Cloud Functions com cron). Por isso, em vez de apagar os dados sozinho, o painel tem o botão **"Gerar relatório da semana"**: você clica quando quiser fechar a semana, ele soma tudo e gera um PDF guardado para sempre (não apaga os agendamentos — eles continuam no histórico de cada cliente). Se no futuro quiser automatizar de verdade, dá para fazer com Firebase em plano pago (Blaze) + Cloud Functions.
 
-1. Cliente cria conta (nome, altura, peso, idade, e-mail, senha).
-2. No primeiro acesso, uma ficha obrigatória de 5 perguntas + observações é
-   salva uma única vez (fica disponível para você baixar em PDF).
-3. Cliente escolhe serviço → data → horário livre → revisa o resumo → confirma.
-4. Ao confirmar, o agendamento é salvo (status "pendente") e abre o WhatsApp
-   com uma mensagem pronta, avisando sobre o sinal de 50%.
-5. No painel, você acompanha agendamentos, marca como confirmado/cancelado,
-   gerencia agenda/serviços/promoções e baixa a ficha em PDF de qualquer
-   cliente (sempre atualizada, pois é gerada na hora com os dados mais
-   recentes do Firestore).
+**b) "Impedir cópia do site"**
+Qualquer site (o seu, o de um banco, o da Amazon) pode ter seu código-fonte visualizado por qualquer pessoa — isso é como a internet funciona, não tem como impedir 100%. O que realmente protege você e seus clientes é proteger os **dados**, não o código: as regras do Firestore e do Storage (`firestore.rules` / `storage.rules`) já garantem que **só você** (logado como admin) consegue ler nomes, e-mails, telefones e fichas dos clientes — mesmo alguém copiando o visual do site inteiro, não consegue acessar nenhum dado real sem seu login. Isso é a proteção que importa contra golpes em nome do seu negócio.
 
-## Se quiser me pedir ajustes depois
+**c) Agente de IA no WhatsApp cobrando o sinal automaticamente**
+Isso é possível, mas é um projeto separado (não é só editar um arquivo), porque precisa de 3 peças que esse site não tem hoje:
+1. **WhatsApp Business API oficial** (via Meta diretamente ou um provedor pago como Twilio, 360dialog ou Gupshup) — o link `wa.me` que o site já usa abre uma conversa normal, mas não permite um robô responder sozinho.
+2. Um **servidor rodando 24h** com a inteligência artificial conectada (ex: usando a API da Anthropic/Claude), lendo e respondendo as mensagens.
+3. Um **gateway de pagamento com Pix** (Mercado Pago, PagSeguro, Stripe, etc.) para gerar a cobrança do sinal e confirmar automaticamente quando o cliente paga.
+Se quiser, posso te ajudar a planejar essa "fase 2" separadamente — é um projeto de automação, não uma mudança no site atual.
 
-Esse projeto ficou com uma identidade visual própria (vidro escuro + prata +
-glint gelo, tipografia serifada na logo + Inter no restante, efeito 3D ao
-passar o mouse). Qualquer ajuste de cor, textos, preços, horários ou regras
-de negócio pode ser pedido depois — é só descrever o que mudar.
+## 5. Instalar o site como aplicativo (PWA)
+
+Tanto a página do cliente quanto o painel admin podem ser "instalados":
+- **Celular (Android/Chrome)**: abra o site → menu (⋮) → "Adicionar à tela inicial" ou "Instalar app".
+- **iPhone (Safari)**: abra o site → ícone de compartilhar → "Adicionar à Tela de Início".
+- **Computador (Chrome/Edge)**: ícone de instalação (⊕) que aparece na barra de endereço.
+
+Funciona para `index.html` e para `admin.html` separadamente (cada um gera seu próprio ícone/atalho).
+
+## 6. Arquivos deste pacote
+
+| Arquivo | Função |
+|---|---|
+| `index.html` / `app.js` | Site do cliente (login, cadastro, anamnese, agendamento, histórico, galeria) |
+| `admin.html` / `admin.js` | Painel administrativo completo |
+| `style.css` | Visual (vidro 3D, paleta prata/azul-noturno) |
+| `sound.js` | Efeitos sonoros |
+| `ui.js` | Tilt 3D, toasts, modais, olho de mostrar/ocultar senha |
+| `firebase-config.js` | Conexão com o Firebase (Auth + Firestore + Storage) |
+| `firestore.rules` / `storage.rules` | Segurança dos dados (colar no Firebase Console) |
+| `manifest.json` / `manifest-admin.json` / `sw.js` | Instalação como app (PWA) |
+| `logo.png` / `logo-icon.png` | Sua logo, já tratada com fundo transparente |
