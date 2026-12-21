@@ -2,167 +2,235 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painel Administrativo — Raul Enrique Quiropraxia</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel Admin — Raul Enrique Quiropraxia</title>
+<meta name="theme-color" content="#080b11">
+<link rel="manifest" href="manifest-admin.json">
 <link rel="icon" href="logo-icon.png">
+<link rel="apple-touch-icon" href="logo-icon.png">
 <link rel="stylesheet" href="style.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
-<script>
-// === diagnóstico temporário — pode remover depois que tudo estiver funcionando ===
-function __showDebug(msg){
-  var box = document.getElementById('__debugBox');
-  if(!box){
-    box = document.createElement('div');
-    box.id = '__debugBox';
-    box.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#b00020;color:#fff;font:12px monospace;padding:10px;white-space:pre-wrap;max-height:45vh;overflow:auto;';
-    document.body.appendChild(box);
-  }
-  box.textContent += (box.textContent ? '\n\n' : '') + msg;
-}
-window.addEventListener('error', function (e) {
-  __showDebug('ERRO: ' + e.message + '\narquivo: ' + e.filename + ' linha ' + e.lineno);
-});
-window.addEventListener('unhandledrejection', function (e) {
-  __showDebug('ERRO (promise): ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
-});
-</script>
 
-<!-- ======================= LOGIN DO ADMIN ======================= -->
+<div id="toastWrap" class="toast-wrap"></div>
+
+<!-- ======================= LOGIN ======================= -->
 <div id="adminLoginView" class="admin-login-wrap">
-  <div class="glass tilt auth-card" id="adminLoginCard">
+  <img src="logo.png" alt="" class="logo-corner br" style="opacity:.05; width:260px; position:fixed;">
+  <div class="auth-card glass tilt" data-tilt>
     <div class="glass-glint"></div>
     <div class="auth-head">
-      <img class="logo-full" src="logo.png" alt="Logo">
-      <h1>Painel Administrativo</h1>
-      <p>Acesso restrito ao responsável pela clínica.</p>
+      <img src="logo.png" alt="Raul Enrique Quiropraxia" class="logo-full lg">
+      <p>Painel administrativo — acesso restrito</p>
     </div>
-    <form id="adminLoginForm" novalidate>
+    <form id="adminLoginForm">
       <div class="field">
         <label for="adminEmail">E-mail</label>
-        <input type="email" id="adminEmail" autocomplete="email" required>
+        <input id="adminEmail" type="email" required autocomplete="email" placeholder="seu@email.com">
       </div>
       <div class="field">
         <label for="adminPassword">Senha</label>
-        <input type="password" id="adminPassword" autocomplete="current-password" required>
+        <div class="pw-wrap"><input id="adminPassword" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
       </div>
-      <div class="error-text" id="adminLoginError"></div>
-      <button class="btn btn-primary btn-block" type="submit" id="adminLoginSubmit">
-        <span>Entrar</span><span class="spinner hidden"></span>
-      </button>
+      <p class="error-text" id="adminLoginError"></p>
+      <button type="submit" class="btn btn-primary btn-block" id="adminLoginBtn">Entrar</button>
     </form>
   </div>
 </div>
 
 <!-- ======================= PAINEL ======================= -->
 <div id="adminShell" class="admin-shell hidden">
-  <nav class="admin-nav">
+  <nav class="admin-nav glass">
     <div class="brand">
-      <div class="logo-badge"><img src="logo-icon.png" alt="Logo"></div>
-      <div class="brand-text"><b style="font-size:1.05rem;">Raul Enrique</b><span>PAINEL ADMIN</span></div>
+      <div class="logo-badge"><img src="logo-icon.png" alt=""></div>
+      <div class="brand-text"><b>Raul Enrique</b><span>PAINEL ADMIN</span></div>
     </div>
-    <button data-sec="overview" class="active">Visão geral</button>
-    <button data-sec="schedule">Agenda &amp; horários</button>
-    <button data-sec="services">Serviços</button>
-    <button data-sec="promotions">Promoções</button>
-    <button data-sec="clients">Clientes</button>
-    <button data-sec="appointments">Agendamentos</button>
+    <button data-sec="overview" class="active">📊 Visão geral</button>
+    <button data-sec="schedule">📅 Agenda &amp; horários</button>
+    <button data-sec="services">🩺 Serviços</button>
+    <button data-sec="discounts">🎟️ Descontos</button>
+    <button data-sec="promotions">🎁 Promoções</button>
+    <button data-sec="gallery">🖼️ Galeria &amp; depoimentos</button>
+    <button data-sec="about">👤 Sobre mim</button>
+    <button data-sec="clients">🧑‍🤝‍🧑 Clientes</button>
+    <button data-sec="appointments">🗓️ Agendamentos</button>
+    <button data-sec="finance">💰 Financeiro</button>
     <div class="nav-bottom">
-      <button id="adminLogoutBtn">Sair</button>
+      <button id="adminLogoutBtn">🚪 Sair</button>
     </div>
   </nav>
 
   <main class="admin-main">
-    <!-- ---------- visão geral ---------- -->
+
     <section id="sec-overview" class="admin-section">
       <div class="admin-head"><h1>Visão geral</h1></div>
       <div class="stat-row">
-        <div class="glass stat-card tilt"><div class="num" id="statClients">0</div><div class="lbl">Clientes cadastrados</div></div>
-        <div class="glass stat-card tilt"><div class="num" id="statPending">0</div><div class="lbl">Agendamentos pendentes</div></div>
-        <div class="glass stat-card tilt"><div class="num" id="statConfirmed">0</div><div class="lbl">Confirmados</div></div>
-        <div class="glass stat-card tilt"><div class="num" id="statRevenue">R$ 0</div><div class="lbl">Previsto (pendentes + confirmados)</div></div>
+        <div class="glass stat-card tilt" data-tilt><div class="glass-glint"></div><div class="num" id="statClients">0</div><div class="lbl">Clientes cadastrados</div></div>
+        <div class="glass stat-card tilt" data-tilt><div class="glass-glint"></div><div class="num" id="statPending">0</div><div class="lbl">Agendamentos pendentes</div></div>
+        <div class="glass stat-card tilt" data-tilt><div class="glass-glint"></div><div class="num" id="statConfirmed">0</div><div class="lbl">Confirmados</div></div>
+        <div class="glass stat-card tilt" data-tilt><div class="glass-glint"></div><div class="num" id="statMonthRevenue">R$0</div><div class="lbl">Faturamento do mês (confirmado)</div></div>
       </div>
       <div class="glass panel">
         <h3>Últimos agendamentos</h3>
-        <div class="table-wrap"><table class="data-table" id="recentApptTable"><thead>
-          <tr><th>Cliente</th><th>Serviço</th><th>Data</th><th>Horário</th><th>Status</th></tr>
-        </thead><tbody></tbody></table></div>
+        <div class="table-wrap"><table class="data-table" id="overviewTable">
+          <thead><tr><th>Cliente</th><th>Serviço</th><th>Data</th><th>Horário</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
       </div>
     </section>
 
-    <!-- ---------- agenda ---------- -->
     <section id="sec-schedule" class="admin-section hidden">
       <div class="admin-head"><h1>Agenda &amp; horários</h1></div>
       <div class="glass panel">
-        <h3>Dias de atendimento</h3>
-        <div class="chip-list" id="workDaysWrap"></div>
+        <h3>Dias disponíveis</h3>
+        <p class="muted" style="font-size:.84rem;">Toque num dia para abrir (verde) ou fechar (cinza) o agendamento nessa data. Isso aparece para o cliente em tempo real.</p>
+        <div class="cal-nav">
+          <button type="button" id="calPrevBtn" aria-label="Semana anterior">‹</button>
+          <div class="cal-label" id="calWeekLabel">—</div>
+          <button type="button" id="calNextBtn" aria-label="Próxima semana">›</button>
+        </div>
+        <div class="cal-grid" id="adminCalGrid"></div>
       </div>
       <div class="glass panel">
         <h3>Horários disponíveis</h3>
-        <div class="chip-list" id="timeSlotsWrap" style="margin-bottom:14px;"></div>
-        <div class="inline-form">
+        <div class="chip-list" id="timeSlotsWrap"></div>
+        <div class="inline-form" style="margin-top:14px;">
           <div class="field"><label>Novo horário</label><input type="time" id="newSlotInput"></div>
-          <button class="btn btn-ghost" id="addSlotBtn" type="button">Adicionar</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="addSlotBtn">+ Adicionar</button>
         </div>
-      </div>
-      <div class="glass panel">
-        <h3>Datas bloqueadas / feriados</h3>
-        <div class="chip-list" id="blockedDatesWrap" style="margin-bottom:14px;"></div>
-        <div class="inline-form">
-          <div class="field"><label>Nova data bloqueada</label><input type="date" id="newBlockedInput"></div>
-          <button class="btn btn-ghost" id="addBlockedBtn" type="button">Adicionar</button>
+        <div class="field" style="max-width:420px; margin-top:20px;">
+          <label>Tolerância de atraso no atendimento (minutos)</label>
+          <input type="number" id="bufferMinutesInput" min="0" max="60" step="5" value="0">
+          <p class="hint">Ex.: 40 → se o cliente marcar 8:00, a mensagem do WhatsApp avisa que o atendimento pode começar entre 8:00 e 8:40, caso você precise de mais tempo.</p>
         </div>
       </div>
       <button class="btn btn-accent" id="saveScheduleBtn">Salvar agenda</button>
     </section>
 
-    <!-- ---------- serviços ---------- -->
     <section id="sec-services" class="admin-section hidden">
-      <div class="admin-head"><h1>Serviços oferecidos</h1><button class="btn btn-accent btn-sm" id="addServiceBtn" type="button">+ Novo serviço</button></div>
-      <div id="servicesList"></div>
-      <button class="btn btn-accent" id="saveServicesBtn" style="margin-top:10px;">Salvar serviços</button>
+      <div class="admin-head"><h1>Serviços</h1><button class="btn btn-ghost btn-sm" id="addServiceBtn">+ Novo serviço</button></div>
+      <div id="servicesAdminList"></div>
+      <button class="btn btn-accent" id="saveServicesBtn">Salvar serviços</button>
     </section>
 
-    <!-- ---------- promoções ---------- -->
+    <section id="sec-discounts" class="admin-section hidden">
+      <div class="admin-head"><h1>Descontos por sessão</h1></div>
+      <div class="glass panel">
+        <p>Configure até <b>3 faixas</b> de desconto automático. Quando o cliente atingir aquele número de sessão, o desconto é aplicado sozinho no resumo, na confirmação e na mensagem do WhatsApp.</p>
+        <div id="discountsList"></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="addDiscountBtn" style="margin-top:10px;">+ Adicionar faixa</button>
+      </div>
+      <button class="btn btn-accent" id="saveDiscountsBtn">Salvar descontos</button>
+    </section>
+
     <section id="sec-promotions" class="admin-section hidden">
-      <div class="admin-head"><h1>Promoções</h1><button class="btn btn-accent btn-sm" id="addPromoBtn" type="button">+ Nova promoção</button></div>
-      <div id="promotionsList"></div>
-      <button class="btn btn-accent" id="savePromotionsBtn" style="margin-top:10px;">Salvar promoções</button>
+      <div class="admin-head"><h1>Promoções</h1></div>
+      <div class="glass panel">
+        <div class="field"><label>Texto da promoção (aparece no topo dos serviços)</label><textarea id="promoTextInput" placeholder="Ex: Agende essa semana e ganhe uma avaliação postural gratuita!"></textarea></div>
+      </div>
+      <button class="btn btn-accent" id="savePromotionsBtn">Salvar promoção</button>
     </section>
 
-    <!-- ---------- clientes ---------- -->
+    <section id="sec-gallery" class="admin-section hidden">
+      <div class="admin-head"><h1>Galeria &amp; depoimentos</h1></div>
+      <div class="glass panel">
+        <h3>Publicados</h3>
+        <div class="gallery-admin-grid" id="galleryAdminGrid"></div>
+      </div>
+      <div class="glass panel">
+        <h3>Adicionar foto ou vídeo</h3>
+        <div class="field"><label>Arquivo (imagem ou vídeo)</label><input type="file" id="galleryFileInput" accept="image/*,video/*"></div>
+        <div class="field"><label>Título (opcional)</label><input type="text" id="galleryTitleInput" placeholder="Ex: Sessão de ajuste lombar"></div>
+        <div class="field"><label>Depoimento (opcional)</label><textarea id="galleryTestimonialInput" placeholder="O que o cliente disse sobre o atendimento"></textarea></div>
+        <div class="field"><label>Nome do cliente (opcional)</label><input type="text" id="galleryAuthorInput" placeholder="Ex: Maria S."></div>
+        <button type="button" class="btn btn-accent" id="galleryUploadBtn">Enviar</button>
+        <p class="upload-progress" id="galleryUploadStatus"></p>
+      </div>
+    </section>
+
+    <section id="sec-about" class="admin-section hidden">
+      <div class="admin-head"><h1>Sobre mim</h1></div>
+      <div class="glass panel">
+        <div class="field"><label>Biografia curta (sempre visível)</label><textarea id="aboutBioInput" placeholder="Um resumo curto sobre você e sua atuação."></textarea></div>
+        <div class="field"><label>Biografia completa (expandida ao clicar em "ler mais")</label><textarea id="aboutExtendedInput" style="min-height:160px;" placeholder="Formação, experiência, abordagem de tratamento..."></textarea></div>
+        <div class="field"><label>Link do Instagram</label><input type="url" id="aboutInstagramInput" placeholder="https://instagram.com/seuusuario"></div>
+      </div>
+      <button class="btn btn-accent" id="saveAboutBtn">Salvar</button>
+    </section>
+
     <section id="sec-clients" class="admin-section hidden">
       <div class="admin-head">
-        <h1>Clientes cadastrados</h1>
+        <h1>Clientes (<span id="clientCount">0</span>)</h1>
         <div class="search-box"><input type="text" id="clientSearch" placeholder="Filtrar por nome..."></div>
       </div>
-      <p class="muted" id="clientsCountLabel" style="margin:-6px 0 14px;"></p>
-      <div class="table-wrap"><table class="data-table" id="clientsTable"><thead>
-        <tr><th>Nome</th><th>Idade</th><th>Altura/Peso</th><th>E-mail</th><th>Cadastro</th><th>Ações</th></tr>
-      </thead><tbody></tbody></table></div>
+      <div class="glass panel">
+        <div class="table-wrap"><table class="data-table" id="clientsTable">
+          <thead><tr><th>Nome</th><th>Idade</th><th>Altura/Peso</th><th>E-mail</th><th>Sessões concluídas</th><th>Total gasto</th><th>Ações</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
     </section>
 
-    <!-- ---------- agendamentos ---------- -->
     <section id="sec-appointments" class="admin-section hidden">
       <div class="admin-head">
         <h1>Agendamentos</h1>
-        <select id="apptStatusFilter" style="padding:9px 14px;border-radius:999px;background:rgba(5,8,13,.5);border:1px solid var(--panel-border);color:var(--ink);">
-          <option value="">Todos os status</option>
-          <option value="pendente">Pendentes</option>
-          <option value="confirmado">Confirmados</option>
-          <option value="cancelado">Cancelados</option>
-        </select>
+        <div class="flex gap-12" style="flex-wrap:wrap;">
+          <input type="date" id="apptDateFrom" class="field" style="padding:9px 12px; border-radius:999px; border:1px solid var(--panel-border); background:rgba(5,8,13,.5); color:var(--ink);">
+          <input type="date" id="apptDateTo" style="padding:9px 12px; border-radius:999px; border:1px solid var(--panel-border); background:rgba(5,8,13,.5); color:var(--ink);">
+          <select id="apptStatusFilter" style="padding:9px 14px; border-radius:999px; border:1px solid var(--panel-border); background:rgba(5,8,13,.5); color:var(--ink);">
+            <option value="">Todos os status</option>
+            <option value="pendente">Pendentes</option>
+            <option value="confirmado">Confirmados</option>
+            <option value="concluida">Finalizados</option>
+            <option value="cancelado">Cancelados</option>
+          </select>
+        </div>
       </div>
-      <div class="table-wrap"><table class="data-table" id="apptTable"><thead>
-        <tr><th>Cliente</th><th>Serviço</th><th>Data</th><th>Horário</th><th>Valor</th><th>Status</th><th>Ações</th></tr>
-      </thead><tbody></tbody></table></div>
+      <div class="glass panel">
+        <div class="table-wrap"><table class="data-table" id="apptTable">
+          <thead><tr><th>Cliente</th><th>Serviço</th><th>Data</th><th>Horário</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
     </section>
+
+    <section id="sec-finance" class="admin-section hidden">
+      <div class="admin-head"><h1>Financeiro</h1></div>
+      <div class="stat-row">
+        <div class="glass stat-card tilt" data-tilt><div class="glass-glint"></div><div class="num" id="finTotalConcluded">R$0</div><div class="lbl">Total recebido (finalizados)</div></div>
+        <div class="glass stat-card tilt" data-tilt><div class="glass-glint"></div><div class="num" id="finTotalMonth">R$0</div><div class="lbl">Faturamento do mês</div></div>
+        <div class="glass stat-card tilt" data-tilt><div class="glass-glint"></div><div class="num" id="finTotalPending">R$0</div><div class="lbl">A confirmar/receber</div></div>
+        <div class="glass stat-card tilt" data-tilt><div class="glass-glint"></div><div class="num" id="finAvgTicket">R$0</div><div class="lbl">Ticket médio</div></div>
+      </div>
+      <div class="glass panel">
+        <h3>Faturamento por serviço</h3>
+        <div class="table-wrap"><table class="data-table" id="finServiceTable">
+          <thead><tr><th>Serviço</th><th>Qtd. finalizadas</th><th>Total</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+      <div class="glass panel">
+        <h3>Relatórios semanais</h3>
+        <p class="muted" style="font-size:.84rem;">Clique no botão abaixo ao final da semana para gerar um relatório em PDF dos agendamentos confirmados/finalizados dos últimos 7 dias. O arquivo fica salvo aqui para download quando precisar.</p>
+        <div class="flex gap-12" style="flex-wrap:wrap; margin-bottom:16px;">
+          <button class="btn btn-accent btn-sm" id="genReportBtn">Gerar relatório da semana</button>
+          <input type="month" id="reportMonthFilter" style="padding:9px 14px; border-radius:999px; border:1px solid var(--panel-border); background:rgba(5,8,13,.5); color:var(--ink);">
+        </div>
+        <div class="table-wrap"><table class="data-table" id="reportsTable">
+          <thead><tr><th>Período</th><th>Gerado em</th><th>Total</th><th>Qtd.</th><th>Arquivo</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+    </section>
+
   </main>
 </div>
 
+<script type="module" src="firebase-config.js"></script>
 <script src="sound.js"></script>
 <script src="ui.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script type="module" src="admin.js"></script>
+<script>if ("serviceWorker" in navigator){ window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); }); }</script>
 </body>
 </html>
