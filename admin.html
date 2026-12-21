@@ -141,13 +141,32 @@
         <div class="gallery-admin-grid" id="galleryAdminGrid"></div>
       </div>
       <div class="glass panel">
-        <h3>Adicionar foto ou vídeo</h3>
+        <h3>Adicionar foto ou vídeo (envio direto)</h3>
+        <p class="muted" style="font-size:.84rem;">Precisa do Storage ativado (plano Blaze) no Firebase.</p>
         <div class="field"><label>Arquivo (imagem ou vídeo)</label><input type="file" id="galleryFileInput" accept="image/*,video/*"></div>
         <div class="field"><label>Título (opcional)</label><input type="text" id="galleryTitleInput" placeholder="Ex: Sessão de ajuste lombar"></div>
         <div class="field"><label>Depoimento (opcional)</label><textarea id="galleryTestimonialInput" placeholder="O que o cliente disse sobre o atendimento"></textarea></div>
         <div class="field"><label>Nome do cliente (opcional)</label><input type="text" id="galleryAuthorInput" placeholder="Ex: Maria S."></div>
         <button type="button" class="btn btn-accent" id="galleryUploadBtn">Enviar</button>
         <p class="upload-progress" id="galleryUploadStatus"></p>
+      </div>
+      <div class="glass panel">
+        <h3>Adicionar sem usar o Storage (upload manual pelo GitHub)</h3>
+        <p class="muted" style="font-size:.84rem;">
+          Funciona sem precisar ativar o plano pago. Primeiro suba o arquivo de foto/vídeo no GitHub, dentro de uma pasta chamada
+          <b>gallery-photos</b> (ao subir, digite o nome assim: <code>gallery-photos/nome-do-arquivo.jpg</code>, do mesmo jeito que você já fez com a logo).
+          Depois, só informar aqui o caminho exato que usou.
+        </p>
+        <div class="field-row">
+          <div class="field"><label>Tipo</label>
+            <select id="galleryManualType"><option value="image">Foto</option><option value="video">Vídeo</option></select>
+          </div>
+          <div class="field"><label>Caminho do arquivo (ou link direto)</label><input type="text" id="galleryManualPath" placeholder="ex: gallery-photos/foto1.jpg"></div>
+        </div>
+        <div class="field"><label>Título (opcional)</label><input type="text" id="galleryManualTitle" placeholder="Ex: Sessão de ajuste lombar"></div>
+        <div class="field"><label>Depoimento (opcional)</label><textarea id="galleryManualTestimonial" placeholder="O que o cliente disse sobre o atendimento"></textarea></div>
+        <div class="field"><label>Nome do cliente (opcional)</label><input type="text" id="galleryManualAuthor" placeholder="Ex: Maria S."></div>
+        <button type="button" class="btn btn-ghost" id="galleryManualAddBtn">+ Adicionar à galeria</button>
       </div>
     </section>
 
@@ -161,7 +180,10 @@
           <label>Foto de perfil (aparece redonda, ao lado da biografia)</label>
           <img id="aboutPhotoPreview" class="about-photo-upload-preview hidden" src="" alt="">
           <input type="file" id="aboutPhotoInput" accept="image/*">
+          <p class="hint">Esse envio direto precisa do Storage ativado (plano Blaze).</p>
           <p class="upload-progress" id="aboutPhotoStatus"></p>
+          <p class="hint" style="margin-top:14px;">Ou, sem usar o Storage: suba a foto no GitHub (ex: <code>minha-foto.jpg</code> na raiz do repositório) e informe o nome aqui:</p>
+          <input type="text" id="aboutPhotoManualInput" placeholder="ex: minha-foto.jpg">
         </div>
       </div>
       <button class="btn btn-accent" id="saveAboutBtn">Salvar</button>
