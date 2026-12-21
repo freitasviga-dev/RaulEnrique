@@ -77,7 +77,16 @@ Funciona para `index.html` e para `admin.html` separadamente (cada um gera seu p
 - **Foto de perfil no "Sobre mim"**: envie uma foto redonda sua pelo painel.
 - **Travas de zoom/arrasto**: o site agora fica fixo no celular (sem dar zoom sozinho nem arrastar a tela ao mexer no controle de intensidade da dor).
 
-### Sobre o upload na Galeria não funcionar
+### Não quer ativar o Storage (plano Blaze) agora? Tem alternativa manual
+O Firebase passou a exigir o plano **Blaze** (com cartão cadastrado, mas com cota gratuita generosa) para usar o Storage. Se você não quer fazer isso agora, dá pra continuar sem ele:
+
+- **Galeria**: na aba "Galeria & depoimentos" do painel, agora tem um segundo bloco chamado **"Adicionar sem usar o Storage"**. O jeito de usar: suba a foto/vídeo direto no GitHub (igual você fez com a logo), dentro de uma pasta chamada `gallery-photos` — ao subir, digite o nome assim: `gallery-photos/foto1.jpg`. Depois, no painel, escolha o tipo (foto/vídeo), cole esse mesmo caminho (`gallery-photos/foto1.jpg`) e clique em "+ Adicionar à galeria". Pronto, aparece no site sem precisar do Storage.
+- **Foto do "Sobre mim"**: mesma lógica — suba a foto na raiz do repositório (ex: `minha-foto.jpg`) e escreva esse nome no campo "Ou, sem usar o Storage..." antes de clicar em Salvar.
+- Quando quiser automatizar o upload depois (direto pelo celular, sem precisar mexer no GitHub), é só ativar o Storage (Blaze) e usar o campo de "envio direto" de cada seção — os dois jeitos convivem, pode usar um ou outro a qualquer momento.
+
+⚠️ Importante: o GitHub tem limite de ~25MB por arquivo no upload pelo site (vídeos muito grandes podem não subir — se acontecer, comprima o vídeo antes ou ative o Storage, que aceita até 60MB).
+
+### Sobre o upload na Galeria não funcionar (quando usando o Storage)
 Se o upload de foto/vídeo não está indo, confira estes 2 pontos no Firebase Console (é o mais comum):
 1. **Storage está realmente ativado?** Menu lateral → Storage → se aparecer "Get started", ative.
 2. **As regras do `storage.rules` foram publicadas?** Storage → aba Rules → cole o conteúdo do arquivo `storage.rules` deste pacote → Publicar.
