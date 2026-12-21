@@ -41,6 +41,35 @@ function nowTimeStr(){ return new Date().toTimeString().slice(0,5); }
 function fmtBR(dateStr){ const [y,m,d] = dateStr.split("-"); return `${d}/${m}/${y}`; }
 function money(v){ return "R$ " + Number(v||0).toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2}); }
 function startOfWeek(dateObj){ const d = new Date(dateObj); d.setDate(d.getDate() - d.getDay()); d.setHours(0,0,0,0); return d; }
+/* Comprime uma imagem no próprio navegador e devolve um data URL (base64) pequeno o
+   bastante para ser salvo direto no Firestore — assim fotos funcionam SEM precisar
+   do Storage/plano pago. Reduz a qualidade até caber no limite. */
+function compressImageToDataUrl(file, maxDim = 1280, maxChars = 700000){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const objUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(objUrl);
+      let { width, height } = img;
+      if (width > height && width > maxDim){ height = Math.round(height * (maxDim/width)); width = maxDim; }
+      else if (height > maxDim){ width = Math.round(width * (maxDim/height)); height = maxDim; }
+      const canvas = document.createElement("canvas");
+      canvas.width = width; canvas.height = height;
+      canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+      let quality = 0.78;
+      let dataUrl = canvas.toDataURL("image/jpeg", quality);
+      while (dataUrl.length > maxChars && quality > 0.3){
+        quality -= 0.12;
+        dataUrl = canvas.toDataURL("image/jpeg", quality);
+      }
+      if (dataUrl.length > maxChars){ reject(new Error("IMG_TOO_LARGE")); return; }
+      resolve(dataUrl);
+    };
+    img.onerror = () => { URL.revokeObjectURL(objUrl); reject(new Error("IMG_READ_FAIL")); };
+    img.src = objUrl;
+  });
+}
+
 function isFutureSlot(dateStr, timeStr){
   if (!dateStr) return false;
   if (dateStr > todayStr()) return true;
@@ -348,11 +377,15 @@ $("saveAboutBtn").addEventListener("click", async () => {
     $("aboutPhotoStatus").textContent = "";
     let photoUrl = aboutState.photoUrl || "";
     if (aboutPhotoFile){
-      $("aboutPhotoStatus").textContent = "Enviando foto…";
-      const safeName = aboutPhotoFile.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-      const sref = storageRef(storage, `about/profile-${Date.now()}-${safeName}`);
-      await uploadBytes(sref, aboutPhotoFile);
-      photoUrl = await getDownloadURL(sref);
+      $("aboutPhotoStatus").textContent = "Preparando foto…";
+      try{
+        // comprime e guarda direto no banco — não precisa do Storage
+        photoUrl = await compressImageToDataUrl(aboutPhotoFile, 700, 650000);
+      }catch(imgErr){
+        $("aboutPhotoStatus").textContent = "";
+        window.UI.toast("Essa foto é muito grande/complexa. Tente outra foto, ou use o campo de caminho manual abaixo.", "err");
+        return;
+      }
     }
     const manualPath = $("aboutPhotoManualInput").value.trim();
     if (manualPath) photoUrl = manualPath;
@@ -411,11 +444,39 @@ $("galleryUploadBtn").addEventListener("click", async () => {
   const isVideo = file.type.startsWith("video/");
   const isImage = file.type.startsWith("image/");
   if (!isVideo && !isImage){ window.UI.toast("Envie uma imagem ou um vídeo.", "err"); return; }
-  const maxSize = isVideo ? 60*1024*1024 : 12*1024*1024;
-  if (file.size > maxSize){ window.UI.toast(`Arquivo muito grande (máx. ${isVideo ? "60MB" : "12MB"}).`, "err"); return; }
 
   $("galleryUploadBtn").disabled = true;
-  status.textContent = "Enviando…";
+
+  // FOTO: comprime e guarda direto no Firestore — funciona sem Storage/plano pago
+  if (isImage){
+    status.textContent = "Preparando foto…";
+    try{
+      const url = await compressImageToDataUrl(file, 1100, 700000);
+      galleryState.push({
+        id: "g"+Date.now(), type: "image", url, path: null,
+        title: $("galleryTitleInput").value.trim(),
+        testimonialText: $("galleryTestimonialInput").value.trim(),
+        testimonialAuthor: $("galleryAuthorInput").value.trim()
+      });
+      await setDoc(doc(db,"config","gallery"), { items: galleryState });
+      $("galleryFileInput").value = ""; $("galleryTitleInput").value = ""; $("galleryTestimonialInput").value = ""; $("galleryAuthorInput").value = "";
+      status.textContent = "";
+      window.playSound && window.playSound("success");
+      window.UI.toast("Foto publicada na galeria.", "ok");
+      renderGalleryAdmin();
+    }catch(e){
+      status.textContent = "";
+      window.UI.toast("Essa foto é muito grande/complexa para esse método. Tente outra foto, ou suba-a no GitHub e use o bloco manual abaixo.", "err");
+    }finally{
+      $("galleryUploadBtn").disabled = false;
+    }
+    return;
+  }
+
+  // VÍDEO: precisa mesmo do Storage (Blaze) — essa parte do código só roda nesse caso
+  const maxSize = 60*1024*1024;
+  if (file.size > maxSize){ window.UI.toast("Vídeo muito grande (máx. 60MB).", "err"); $("galleryUploadBtn").disabled = false; return; }
+  status.textContent = "Enviando vídeo…";
   try{
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
     const path = `gallery/${Date.now()}-${safeName}`;
@@ -423,7 +484,7 @@ $("galleryUploadBtn").addEventListener("click", async () => {
     await uploadBytes(sref, file);
     const url = await getDownloadURL(sref);
     galleryState.push({
-      id: "g"+Date.now(), type: isVideo ? "video" : "image", url, path,
+      id: "g"+Date.now(), type: "video", url, path,
       title: $("galleryTitleInput").value.trim(),
       testimonialText: $("galleryTestimonialInput").value.trim(),
       testimonialAuthor: $("galleryAuthorInput").value.trim()
@@ -432,11 +493,11 @@ $("galleryUploadBtn").addEventListener("click", async () => {
     $("galleryFileInput").value = ""; $("galleryTitleInput").value = ""; $("galleryTestimonialInput").value = ""; $("galleryAuthorInput").value = "";
     status.textContent = "";
     window.playSound && window.playSound("success");
-    window.UI.toast("Item publicado na galeria.", "ok");
+    window.UI.toast("Vídeo publicado na galeria.", "ok");
     renderGalleryAdmin();
   }catch(e){
     status.textContent = "";
-    window.UI.toast("Erro ao enviar. Confira se o Storage está ativado e as regras publicadas no Firebase Console (veja o README).", "err");
+    window.UI.toast("Vídeo precisa do Storage ativado (plano Blaze). Enquanto isso, suba o vídeo no GitHub e use o bloco manual abaixo.", "err");
   }finally{
     $("galleryUploadBtn").disabled = false;
   }
