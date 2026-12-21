@@ -12,14 +12,15 @@ import {
 const $ = (id) => document.getElementById(id);
 const isAdminEmail = (email) => ADMIN_EMAILS.map(e => e.toLowerCase()).includes((email || "").toLowerCase());
 
-const DEFAULT_SCHEDULE = { timeSlots:["08:00","09:00","10:00","11:00","14:00","15:00","16:00","17:00"], bufferMinutes:0, availableDates:{} };
+const DEFAULT_SCHEDULE = { weekdayTimeSlots:{0:[],1:["08:00","09:00","10:00","11:00","14:00","15:00","16:00","17:00"],2:["08:00","09:00","10:00","11:00","14:00","15:00","16:00","17:00"],3:["08:00","09:00","10:00","11:00","14:00","15:00","16:00","17:00"],4:["08:00","09:00","10:00","11:00","14:00","15:00","16:00","17:00"],5:["08:00","09:00","10:00","11:00","14:00","15:00","16:00","17:00"],6:[]}, bufferMinutes:0, availableDates:{} };
 const DEFAULT_SERVICES = [
-  { id:"avaliacao", name:"Avaliação e Ajuste Completo", price:150, desc:"Anamnese, testes ortopédicos e ajuste vertebral padrão." },
-  { id:"express", name:"Sessão Express de Manutenção", price:110, desc:"Foco em travamentos pontuais ou retornos rápidos." },
-  { id:"reabilitacao", name:"Protocolo Integrado de Reabilitação", price:220, desc:"Maior tempo de sessão, exercícios combinados e acompanhamento." }
+  { id:"avaliacao", name:"Avaliação e Ajuste Completo", price:150, desc:"Anamnese, testes ortopédicos e ajuste vertebral padrão.", minSessions:0 },
+  { id:"express", name:"Sessão Express de Manutenção", price:110, desc:"Foco em travamentos pontuais ou retornos rápidos.", minSessions:0 },
+  { id:"reabilitacao", name:"Protocolo Integrado de Reabilitação", price:220, desc:"Maior tempo de sessão, exercícios combinados e acompanhamento.", minSessions:0 }
 ];
 const STATUS_LABELS = { pendente:"Pendente", confirmado:"Confirmado", concluida:"Finalizada", cancelado:"Cancelado" };
 const WEEKDAY_SHORT = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+const WEEKDAY_FULL = ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
 const MONTH_NAMES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 
 let scheduleState = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
@@ -27,16 +28,25 @@ let servicesState = JSON.parse(JSON.stringify(DEFAULT_SERVICES));
 let discountsState = [];
 let galleryState = [];
 let aboutState = {};
+let aboutPhotoFile = null;
 let allClients = [];
 let allAppointments = [];
 let calWeekOffset = 0;
 let logoDataUrl = null;
+let activeWeekday = 1; // segunda por padrão
 
 function toDateStr(d){ return d.toISOString().slice(0,10); }
 function todayStr(){ return toDateStr(new Date()); }
+function nowTimeStr(){ return new Date().toTimeString().slice(0,5); }
 function fmtBR(dateStr){ const [y,m,d] = dateStr.split("-"); return `${d}/${m}/${y}`; }
 function money(v){ return "R$ " + Number(v||0).toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2}); }
 function startOfWeek(dateObj){ const d = new Date(dateObj); d.setDate(d.getDate() - d.getDay()); d.setHours(0,0,0,0); return d; }
+function isFutureSlot(dateStr, timeStr){
+  if (!dateStr) return false;
+  if (dateStr > todayStr()) return true;
+  if (dateStr < todayStr()) return false;
+  return (timeStr || "23:59") > nowTimeStr();
+}
 
 /* ======================= LOGIN ======================= */
 $("adminLoginForm").addEventListener("submit", async (e) => {
@@ -93,20 +103,22 @@ document.querySelectorAll(".admin-nav [data-sec]").forEach(btn => {
 async function loadEverything(){
   await Promise.all([
     loadSchedule(), loadServices(), loadDiscounts(), loadPromotions(),
-    loadGallery(), loadAbout(), loadClients(), loadAppointments(), loadReports()
+    loadGallery(), loadAbout(), loadClients(), loadAppointments(), loadReports(), loadNotifications()
   ]);
   renderAdminCalendar();
   renderOverview();
   renderFinance();
 }
 
-/* ======================= AGENDA (calendário por data) ======================= */
+/* ======================= AGENDA (calendário por data + horários por dia da semana) ======================= */
 async function loadSchedule(){
   try{
     const snap = await getDoc(doc(db,"config","schedule"));
     scheduleState = snap.exists() ? Object.assign({}, DEFAULT_SCHEDULE, snap.data()) : JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
     if (!scheduleState.availableDates) scheduleState.availableDates = {};
+    if (!scheduleState.weekdayTimeSlots) scheduleState.weekdayTimeSlots = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE.weekdayTimeSlots));
   }catch(e){ scheduleState = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)); }
+  renderWeekdayTabs();
   renderSlotsChips();
   $("bufferMinutesInput").value = scheduleState.bufferMinutes || 0;
 }
@@ -142,26 +154,60 @@ function renderAdminCalendar(){
 $("calPrevBtn").addEventListener("click", () => { calWeekOffset--; renderAdminCalendar(); });
 $("calNextBtn").addEventListener("click", () => { calWeekOffset++; renderAdminCalendar(); });
 
+function renderWeekdayTabs(){
+  const wrap = $("wdTabs");
+  wrap.innerHTML = "";
+  for (let i=0;i<7;i++){
+    const count = (scheduleState.weekdayTimeSlots[i] || scheduleState.weekdayTimeSlots[String(i)] || []).length;
+    const tab = document.createElement("div");
+    tab.className = "wd-tab" + (activeWeekday === i ? " active" : "");
+    tab.innerHTML = `${WEEKDAY_FULL[i]}<span class="cnt">(${count})</span>`;
+    tab.addEventListener("click", () => {
+      window.playSound && window.playSound("click");
+      activeWeekday = i;
+      renderWeekdayTabs();
+      renderSlotsChips();
+    });
+    wrap.appendChild(tab);
+  }
+}
+
+function getActiveDaySlots(){
+  if (!scheduleState.weekdayTimeSlots[activeWeekday]) scheduleState.weekdayTimeSlots[activeWeekday] = scheduleState.weekdayTimeSlots[String(activeWeekday)] || [];
+  return scheduleState.weekdayTimeSlots[activeWeekday];
+}
+
 function renderSlotsChips(){
   const wrap = $("timeSlotsWrap");
   wrap.innerHTML = "";
-  (scheduleState.timeSlots || []).sort().forEach(t => {
+  getActiveDaySlots().slice().sort().forEach(t => {
     const chip = document.createElement("div");
     chip.className = "chip";
     chip.innerHTML = `<span>${t}</span><button type="button" aria-label="Remover">&times;</button>`;
     chip.querySelector("button").addEventListener("click", () => {
-      scheduleState.timeSlots = scheduleState.timeSlots.filter(x => x !== t);
+      scheduleState.weekdayTimeSlots[activeWeekday] = getActiveDaySlots().filter(x => x !== t);
       renderSlotsChips();
+      renderWeekdayTabs();
     });
     wrap.appendChild(chip);
   });
+  if (!getActiveDaySlots().length){
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.style.fontSize = ".84rem";
+    empty.textContent = `Nenhum horário cadastrado para ${WEEKDAY_FULL[activeWeekday].toLowerCase()}-feira ainda.`;
+    wrap.appendChild(empty);
+  }
 }
 $("addSlotBtn").addEventListener("click", () => {
   const v = $("newSlotInput").value;
   if (!v) return;
-  if (!scheduleState.timeSlots.includes(v)) scheduleState.timeSlots.push(v);
+  const list = getActiveDaySlots();
+  if (!list.includes(v)) list.push(v);
+  scheduleState.weekdayTimeSlots[activeWeekday] = list;
   $("newSlotInput").value = "";
   renderSlotsChips();
+  renderWeekdayTabs();
 });
 
 $("saveScheduleBtn").addEventListener("click", async () => {
@@ -193,6 +239,11 @@ function renderServicesAdmin(){
         <div class="field"><label>Preço (R$)</label><input data-f="price" type="number" step="0.01" value="${s.price || 0}"></div>
       </div>
       <div class="field"><label>Descrição</label><textarea data-f="desc">${s.desc || ""}</textarea></div>
+      <div class="field" style="max-width:360px;">
+        <label>Só libera a partir de quantas sessões concluídas?</label>
+        <input data-f="minSessions" type="number" min="0" max="20" value="${s.minSessions || 0}">
+        <p class="hint">0 = disponível desde a primeira consulta.</p>
+      </div>
       <button type="button" class="btn btn-danger btn-sm" data-rm>Remover serviço</button>
     `;
     card.querySelectorAll("[data-f]").forEach(inp => {
@@ -203,7 +254,7 @@ function renderServicesAdmin(){
   });
 }
 $("addServiceBtn").addEventListener("click", () => {
-  servicesState.push({ id:"servico-"+Date.now(), name:"Novo serviço", price:0, desc:"" });
+  servicesState.push({ id:"servico-"+Date.now(), name:"Novo serviço", price:0, desc:"", minSessions:0 });
   renderServicesAdmin();
 });
 $("saveServicesBtn").addEventListener("click", async () => {
@@ -229,9 +280,9 @@ function renderDiscounts(){
     const row = document.createElement("div");
     row.className = "inline-form glass panel";
     row.innerHTML = `
-      <div class="field"><label>Sessão nº</label><input type="number" min="2" data-f="session" value="${t.session || 2}"></div>
+      <div class="field"><label>Sessão nº</label><input type="number" min="1" data-f="session" value="${t.session || 1}"></div>
       <div class="field"><label>Desconto (%)</label><input type="number" min="0" max="90" data-f="percent" value="${t.percent || 0}"></div>
-      <div class="field"><label>Texto exibido</label><input type="text" data-f="label" value="${t.label || ""}" placeholder="Ex: Desconto de manutenção"></div>
+      <div class="field"><label>Texto exibido</label><input type="text" data-f="label" value="${t.label || ""}" placeholder="Ex: Desconto de primeira consulta"></div>
       <button type="button" class="btn btn-danger btn-sm" data-rm>Remover</button>
     `;
     row.querySelectorAll("[data-f]").forEach(inp => {
@@ -245,7 +296,7 @@ function renderDiscounts(){
 }
 $("addDiscountBtn").addEventListener("click", () => {
   if (discountsState.length >= 3) return;
-  discountsState.push({ session: discountsState.length + 2, percent: 10, label: "Desconto de manutenção" });
+  discountsState.push({ session: 1, percent: 10, label: "Desconto de primeira consulta" });
   renderDiscounts();
 });
 $("saveDiscountsBtn").addEventListener("click", async () => {
@@ -280,19 +331,45 @@ async function loadAbout(){
   $("aboutBioInput").value = aboutState.bio || "";
   $("aboutExtendedInput").value = aboutState.bioExtended || "";
   $("aboutInstagramInput").value = aboutState.instagram || "";
+  if (aboutState.photoUrl){
+    $("aboutPhotoPreview").src = aboutState.photoUrl;
+    $("aboutPhotoPreview").classList.remove("hidden");
+  }
 }
+$("aboutPhotoInput").addEventListener("change", () => {
+  const file = $("aboutPhotoInput").files[0];
+  if (!file) return;
+  aboutPhotoFile = file;
+  $("aboutPhotoPreview").src = URL.createObjectURL(file);
+  $("aboutPhotoPreview").classList.remove("hidden");
+});
 $("saveAboutBtn").addEventListener("click", async () => {
   try{
+    $("aboutPhotoStatus").textContent = "";
+    let photoUrl = aboutState.photoUrl || "";
+    if (aboutPhotoFile){
+      $("aboutPhotoStatus").textContent = "Enviando foto…";
+      const safeName = aboutPhotoFile.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+      const sref = storageRef(storage, `about/profile-${Date.now()}-${safeName}`);
+      await uploadBytes(sref, aboutPhotoFile);
+      photoUrl = await getDownloadURL(sref);
+    }
     const data = {
       bio: $("aboutBioInput").value.trim(),
       bioExtended: $("aboutExtendedInput").value.trim(),
-      instagram: $("aboutInstagramInput").value.trim()
+      instagram: $("aboutInstagramInput").value.trim(),
+      photoUrl
     };
     await setDoc(doc(db,"config","about"), data);
     aboutState = data;
+    aboutPhotoFile = null;
+    $("aboutPhotoStatus").textContent = "";
     window.playSound && window.playSound("success");
     window.UI.toast("Informações salvas.", "ok");
-  }catch(e){ window.UI.toast("Erro ao salvar.", "err"); }
+  }catch(e){
+    $("aboutPhotoStatus").textContent = "";
+    window.UI.toast("Erro ao salvar.", "err");
+  }
 });
 
 /* ======================= GALERIA ======================= */
@@ -357,17 +434,51 @@ $("galleryUploadBtn").addEventListener("click", async () => {
     renderGalleryAdmin();
   }catch(e){
     status.textContent = "";
-    window.UI.toast("Erro ao enviar o arquivo.", "err");
+    window.UI.toast("Erro ao enviar. Confira se o Storage está ativado e as regras publicadas no Firebase Console (veja o README).", "err");
   }finally{
     $("galleryUploadBtn").disabled = false;
   }
+});
+
+/* ======================= NOTIFICAÇÕES ======================= */
+async function loadNotifications(){
+  try{
+    const qy = query(collection(db,"notifications"), orderBy("createdAt","desc"), limit(15));
+    const snap = await getDocs(qy);
+    window.__notifCache = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+  }catch(e){ window.__notifCache = []; }
+  renderNotifHistory();
+}
+function renderNotifHistory(){
+  const list = window.__notifCache || [];
+  const wrap = $("notifHistory");
+  if (!list.length){ wrap.innerHTML = `<p class="muted">Nenhuma notificação enviada ainda.</p>`; return; }
+  wrap.innerHTML = "";
+  list.forEach(n => {
+    const when = n.createdAt && n.createdAt.toDate ? n.createdAt.toDate().toLocaleString("pt-BR") : "—";
+    const row = document.createElement("div");
+    row.className = "notif-item";
+    row.innerHTML = `<span>${n.text}</span><span class="when">${when}</span>`;
+    wrap.appendChild(row);
+  });
+}
+$("sendNotifBtn").addEventListener("click", async () => {
+  const text = $("notifTextInput").value.trim();
+  if (!text){ window.UI.toast("Escreva uma mensagem antes de enviar.", "err"); return; }
+  try{
+    await addDoc(collection(db,"notifications"), { text, createdAt: serverTimestamp() });
+    $("notifTextInput").value = "";
+    window.playSound && window.playSound("success");
+    window.UI.toast("Notificação enviada para todos os clientes.", "ok");
+    await loadNotifications();
+  }catch(e){ window.UI.toast("Erro ao enviar notificação.", "err"); }
 });
 
 /* ======================= CLIENTES ======================= */
 async function loadClients(){
   try{
     const snap = await getDocs(collection(db,"users"));
-    allClients = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+    allClients = snap.docs.map(d => ({ uid: d.id, ...d.data() })).filter(c => !c.blocked);
   }catch(e){ allClients = []; }
   renderClients(allClients);
 }
@@ -403,12 +514,12 @@ $("clientSearch").addEventListener("input", (e) => {
   renderClients(allClients.filter(c => (c.name || "").toLowerCase().includes(q)));
 });
 async function deleteClient(c){
-  if (!window.confirm(`Excluir o cadastro de ${c.name || c.email}? Essa ação não remove o login dele no Firebase Authentication — só os dados salvos aqui.`)) return;
+  if (!window.confirm(`Excluir o cadastro de ${c.name || c.email}? O login dele para de funcionar agora mesmo. Se quiser liberar o MESMO e-mail para um cadastro novo, remova esse usuário também em Firebase Console → Authentication → Users (senão ele só consegue se cadastrar de novo com outro e-mail).`)) return;
   try{
-    await deleteDoc(doc(db,"users", c.uid));
+    await setDoc(doc(db,"users", c.uid), { blocked:true, blockedAt: serverTimestamp() });
     allClients = allClients.filter(x => x.uid !== c.uid);
     renderClients(allClients);
-    window.UI.toast("Cadastro excluído.", "ok");
+    window.UI.toast("Cadastro removido. O login dele já não funciona mais.", "ok");
   }catch(e){ window.UI.toast("Erro ao excluir.", "err"); }
 }
 
@@ -433,13 +544,15 @@ function generateFichaPDF(client, appts){
 
   if (client.questionnaire){
     const q = client.questionnaire;
+    const localDor = Array.isArray(q.localDor) ? q.localDor.join(", ") : (q.localDor || "—");
+    const dificuldade = Array.isArray(q.dificuldade) ? q.dificuldade.join(", ") : (q.dificuldade || "—");
     pdf.setFont("helvetica","bold"); pdf.setFontSize(12); pdf.text("Anamnese", 40, y); y += 18;
     pdf.setFont("helvetica","normal"); pdf.setFontSize(10);
     const lines = [
       ["Motivo do agendamento:", q.motivo],
-      ["Local da dor:", q.localDor],
+      ["Local(is) da dor:", localDor],
       ["Intensidade da dor (0-10):", String(q.intensidade ?? "—")],
-      ["Maior dificuldade de movimento:", q.dificuldade],
+      ["Dificuldade(s) de movimento:", dificuldade],
       ["Observações:", q.obs || "—"]
     ];
     lines.forEach(([label, val]) => {
@@ -521,22 +634,39 @@ function renderAppointments(list){
     tbody.appendChild(tr);
   });
 }
+
+/* libera o horário na agenda (availability/{date}.taken), exceto se já passou */
+async function freeSlotIfFuture(a){
+  if (!a.date || !a.time) return;
+  if (!isFutureSlot(a.date, a.time)) return;
+  try{
+    const ref = doc(db,"availability", a.date);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) return;
+    const taken = Array.isArray(snap.data().taken) ? snap.data().taken : [];
+    const next = taken.filter(t => t !== a.time);
+    if (next.length !== taken.length) await setDoc(ref, { taken: next }, { merge:true });
+  }catch(e){ /* não bloqueia o fluxo principal se isso falhar */ }
+}
+
 async function updateApptStatus(a, status){
   try{
     await setDoc(doc(db,"appointments",a.id), { status }, { merge:true });
     a.status = status;
+    if (status === "cancelado") await freeSlotIfFuture(a);
     applyApptFilters(); renderOverview(); renderFinance(); renderClients(allClients);
     window.playSound && window.playSound(status === "cancelado" ? "err" : "success");
-    window.UI.toast("Status atualizado.", "ok");
+    window.UI.toast(status === "cancelado" ? "Agendamento cancelado — horário liberado na agenda." : "Status atualizado.", "ok");
   }catch(e){ window.UI.toast("Erro ao atualizar.", "err"); }
 }
 async function deleteAppt(a){
-  if (!window.confirm("Excluir este agendamento definitivamente? Essa ação não pode ser desfeita.")) return;
+  if (!window.confirm("Excluir este agendamento definitivamente? O horário será liberado na agenda (se ainda não tiver passado) e essa ação não pode ser desfeita.")) return;
   try{
+    await freeSlotIfFuture(a);
     await deleteDoc(doc(db,"appointments",a.id));
     allAppointments = allAppointments.filter(x => x.id !== a.id);
     applyApptFilters(); renderOverview(); renderFinance(); renderClients(allClients);
-    window.UI.toast("Agendamento excluído.", "ok");
+    window.UI.toast("Agendamento excluído e horário liberado.", "ok");
   }catch(e){ window.UI.toast("Erro ao excluir.", "err"); }
 }
 
