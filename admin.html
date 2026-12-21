@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Painel Admin — Raul Enrique Quiropraxia</title>
 <meta name="theme-color" content="#080b11">
 <link rel="manifest" href="manifest-admin.json">
@@ -52,6 +52,7 @@
     <button data-sec="promotions">🎁 Promoções</button>
     <button data-sec="gallery">🖼️ Galeria &amp; depoimentos</button>
     <button data-sec="about">👤 Sobre mim</button>
+    <button data-sec="notifications">🔔 Notificações</button>
     <button data-sec="clients">🧑‍🤝‍🧑 Clientes</button>
     <button data-sec="appointments">🗓️ Agendamentos</button>
     <button data-sec="finance">💰 Financeiro</button>
@@ -92,7 +93,9 @@
         <div class="cal-grid" id="adminCalGrid"></div>
       </div>
       <div class="glass panel">
-        <h3>Horários disponíveis</h3>
+        <h3>Horários disponíveis por dia da semana</h3>
+        <p class="muted" style="font-size:.84rem;">Cada dia da semana pode ter horários diferentes — escolha o dia na aba e cadastre os horários só dele.</p>
+        <div class="wd-tabs" id="wdTabs"></div>
         <div class="chip-list" id="timeSlotsWrap"></div>
         <div class="inline-form" style="margin-top:14px;">
           <div class="field"><label>Novo horário</label><input type="time" id="newSlotInput"></div>
@@ -154,8 +157,27 @@
         <div class="field"><label>Biografia curta (sempre visível)</label><textarea id="aboutBioInput" placeholder="Um resumo curto sobre você e sua atuação."></textarea></div>
         <div class="field"><label>Biografia completa (expandida ao clicar em "ler mais")</label><textarea id="aboutExtendedInput" style="min-height:160px;" placeholder="Formação, experiência, abordagem de tratamento..."></textarea></div>
         <div class="field"><label>Link do Instagram</label><input type="url" id="aboutInstagramInput" placeholder="https://instagram.com/seuusuario"></div>
+        <div class="field">
+          <label>Foto de perfil (aparece redonda, ao lado da biografia)</label>
+          <img id="aboutPhotoPreview" class="about-photo-upload-preview hidden" src="" alt="">
+          <input type="file" id="aboutPhotoInput" accept="image/*">
+          <p class="upload-progress" id="aboutPhotoStatus"></p>
+        </div>
       </div>
       <button class="btn btn-accent" id="saveAboutBtn">Salvar</button>
+    </section>
+
+    <section id="sec-notifications" class="admin-section hidden">
+      <div class="admin-head"><h1>Notificações</h1></div>
+      <div class="glass panel">
+        <p>Escreva um aviso e envie para todos os clientes — aparece como uma faixa no painel deles assim que entrarem no site.</p>
+        <div class="field"><label>Mensagem</label><textarea id="notifTextInput" placeholder="Ex: Hoje teremos horários extras até às 19h!"></textarea></div>
+        <button type="button" class="btn btn-accent" id="sendNotifBtn">Enviar notificação</button>
+      </div>
+      <div class="glass panel">
+        <h3>Enviadas recentemente</h3>
+        <div class="notif-history" id="notifHistory"><p class="muted">Nenhuma notificação enviada ainda.</p></div>
+      </div>
     </section>
 
     <section id="sec-clients" class="admin-section hidden">
