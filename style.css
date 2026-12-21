@@ -552,6 +552,85 @@ table.data-table tr:last-child td{ border-bottom:none; }
 }
 @keyframes spin{ to{ transform: rotate(360deg); } }
 
+/* ---------- estabilidade mobile: evita zoom/arrasto indesejado ---------- */
+html, body{
+  overscroll-behavior: none;
+  touch-action: pan-y;
+  -webkit-text-size-adjust: 100%;
+}
+input[type="range"]{
+  touch-action: none;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 34px;
+  background: transparent;
+  margin: 6px 0;
+}
+input[type="range"]::-webkit-slider-runnable-track{
+  height: 6px; border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--panel-border));
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance: none; appearance: none;
+  width: 24px; height: 24px; border-radius: 50%; margin-top: -9px;
+  background: linear-gradient(180deg, var(--silver-100), var(--silver-300));
+  border: 2px solid var(--accent); box-shadow: 0 4px 12px rgba(0,0,0,.4); cursor: pointer;
+}
+input[type="range"]::-moz-range-track{ height:6px; border-radius:999px; background: var(--panel-border); }
+input[type="range"]::-moz-range-thumb{
+  width:24px; height:24px; border-radius:50%; border: 2px solid var(--accent);
+  background: linear-gradient(180deg, var(--silver-100), var(--silver-300)); cursor:pointer;
+}
+
+/* ---------- grupos de seleção rápida (chips multi-seleção) ---------- */
+.choice-group{ display:flex; flex-wrap:wrap; gap:9px; margin-top:4px; }
+.choice-chip{
+  padding:9px 16px; border-radius:999px; border:1px solid var(--panel-border);
+  background: rgba(255,255,255,.02); color: var(--silver-300); font-size:.85rem; cursor:pointer;
+  transition:.18s; user-select:none;
+}
+.choice-chip:hover{ border-color: var(--panel-border-bright); }
+.choice-chip.picked{ background: var(--accent); color: var(--accent-ink); border-color:transparent; font-weight:700; }
+
+/* ---------- serviço bloqueado por nº de sessões ---------- */
+.service-card.locked{ opacity:.52; cursor:not-allowed; }
+.service-card .lock-note{ font-size:.74rem; color: var(--warn); margin-top:8px; }
+.service-card .svc-discount{
+  display:inline-flex; margin-top:8px; padding:5px 12px; border-radius:999px; font-size:.72rem; font-weight:700;
+  background: rgba(116,227,171,.14); color: var(--success); border:1px solid rgba(116,227,171,.35);
+}
+
+/* ---------- foto de perfil (sobre mim) ---------- */
+.about-photo{
+  width:86px; height:86px; border-radius:50%; object-fit:cover; flex-shrink:0;
+  border: 2px solid var(--panel-border-bright); box-shadow: var(--shadow-soft);
+}
+.about-photo-upload-preview{
+  width:110px; height:110px; border-radius:50%; object-fit:cover; border:1px solid var(--panel-border); margin-bottom:10px;
+}
+
+/* ---------- faixa de notificação (banner) ---------- */
+.notice-banner{
+  display:flex; align-items:flex-start; gap:14px; padding:16px 20px; margin: 18px 0;
+  border-radius: var(--radius-md); background: rgba(123,214,246,.08); border:1px solid var(--accent-border);
+}
+.notice-banner .close-notice{ background:none; border:none; color: var(--ink-faint); cursor:pointer; font-size:1.2rem; margin-left:auto; line-height:1; }
+.notice-banner .close-notice:hover{ color: var(--ink); }
+
+/* ---------- abas de dia da semana (admin: horários por dia) ---------- */
+.wd-tabs{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.wd-tab{
+  padding:9px 16px; border-radius:999px; border:1px solid var(--panel-border); background:rgba(255,255,255,.02);
+  color: var(--silver-300); font-size:.84rem; font-weight:600; cursor:pointer; transition:.18s;
+}
+.wd-tab.active{ background: linear-gradient(180deg, var(--silver-100), var(--silver-300)); color:#0b1119; border-color:transparent; }
+.wd-tab .cnt{ font-size:.7rem; opacity:.7; margin-left:4px; }
+
+.notif-history{ display:flex; flex-direction:column; gap:10px; margin-top:16px; }
+.notif-item{ padding:12px 16px; border-radius:var(--radius-sm); background: rgba(255,255,255,.02); border:1px solid var(--panel-border); font-size:.85rem; display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+.notif-item span.when{ font-size:.72rem; color: var(--ink-faint); white-space:nowrap; }
+
 @media (prefers-reduced-motion: reduce){
   *{ animation-duration:.001ms !important; transition-duration:.001ms !important; scroll-behavior:auto !important; }
   .tilt{ transform:none !important; }
