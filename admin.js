@@ -1,496 +1,678 @@
-/* =========================================================
-   admin.js — lógica do painel administrativo (admin.html)
-   ========================================================= */
-import { auth, db, ADMIN_EMAILS } from "./firebase-config.js";
+import { auth, db, storage, ADMIN_EMAILS } from "./firebase-config.js";
 import {
-  signInWithEmailAndPassword, onAuthStateChanged, signOut,
+  signInWithEmailAndPassword, onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
 import {
-  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs,
-  query, where, orderBy, limit,
+  doc, getDoc, setDoc, addDoc, collection, getDocs, deleteDoc, query, orderBy, limit, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+import {
+  ref as storageRef, uploadBytes, getDownloadURL, deleteObject
+} from "https://www.gstatic.com/firebasejs/10.13.2/firebase-storage.js";
 
 const $ = (id) => document.getElementById(id);
-const brl = (n) => "R$ " + Number(n || 0).toFixed(2).replace(".", ",");
-const fmtDatePt = (iso) => { if (!iso) return "—"; const [y, m, d] = iso.split("-"); return `${d}/${m}/${y}`; };
-const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const isAdminEmail = (email) => ADMIN_EMAILS.map(e => e.toLowerCase()).includes((email || "").toLowerCase());
 
+const DEFAULT_SCHEDULE = { timeSlots:["08:00","09:00","10:00","11:00","14:00","15:00","16:00","17:00"], bufferMinutes:0, availableDates:{} };
 const DEFAULT_SERVICES = [
-  { id: "avaliacao", name: "Avaliação e Ajuste Completo", price: 150, description: "Anamnese, testes ortopédicos e ajuste vertebral padrão.", active: true },
-  { id: "express", name: "Sessão Express de Manutenção", price: 110, description: "Foco em travamentos pontuais ou retornos rápidos, mantendo o giro da agenda.", active: true },
-  { id: "protocolo", name: "Protocolo Integrado de Reabilitação", price: 220, description: "Maior tempo de sessão, exercícios combinados e acompanhamento do quadro clínico.", active: true },
+  { id:"avaliacao", name:"Avaliação e Ajuste Completo", price:150, desc:"Anamnese, testes ortopédicos e ajuste vertebral padrão." },
+  { id:"express", name:"Sessão Express de Manutenção", price:110, desc:"Foco em travamentos pontuais ou retornos rápidos." },
+  { id:"reabilitacao", name:"Protocolo Integrado de Reabilitação", price:220, desc:"Maior tempo de sessão, exercícios combinados e acompanhamento." }
 ];
-const DEFAULT_SCHEDULE = {
-  workDays: [1, 2, 3, 4, 5, 6],
-  timeSlots: ["08:00", "09:00", "10:00", "11:00", "14:00", "15:00", "16:00", "17:00"],
-  blockedDates: [],
-};
+const STATUS_LABELS = { pendente:"Pendente", confirmado:"Confirmado", concluida:"Finalizada", cancelado:"Cancelado" };
+const WEEKDAY_SHORT = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+const MONTH_NAMES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 
-let scheduleState = null;
-let servicesState = null;
-let promotionsState = null;
+let scheduleState = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
+let servicesState = JSON.parse(JSON.stringify(DEFAULT_SERVICES));
+let discountsState = [];
+let galleryState = [];
+let aboutState = {};
 let allClients = [];
 let allAppointments = [];
+let calWeekOffset = 0;
+let logoDataUrl = null;
 
-/* --------------------------- efeito 3D nos cartões estáticos --------------------------- */
-if (window.UI) window.UI.attachTiltAll(".tilt");
+function toDateStr(d){ return d.toISOString().slice(0,10); }
+function todayStr(){ return toDateStr(new Date()); }
+function fmtBR(dateStr){ const [y,m,d] = dateStr.split("-"); return `${d}/${m}/${y}`; }
+function money(v){ return "R$ " + Number(v||0).toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function startOfWeek(dateObj){ const d = new Date(dateObj); d.setDate(d.getDate() - d.getDay()); d.setHours(0,0,0,0); return d; }
 
-/* --------------------------- login --------------------------- */
+/* ======================= LOGIN ======================= */
 $("adminLoginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const btn = $("adminLoginSubmit");
-  const spinner = btn.querySelector(".spinner");
   $("adminLoginError").textContent = "";
-  btn.disabled = true; spinner.classList.remove("hidden");
-  try {
+  $("adminLoginBtn").disabled = true;
+  try{
     await signInWithEmailAndPassword(auth, $("adminEmail").value.trim(), $("adminPassword").value);
-  } catch (err) {
+  }catch(err){
     $("adminLoginError").textContent = "E-mail ou senha incorretos.";
-    window.playSound && window.playSound("error");
-  } finally {
-    btn.disabled = false; spinner.classList.add("hidden");
+    window.UI && window.UI.toast("E-mail ou senha incorretos.", "err");
+  }finally{
+    $("adminLoginBtn").disabled = false;
   }
 });
 $("adminLogoutBtn").addEventListener("click", () => signOut(auth));
 
 onAuthStateChanged(auth, async (user) => {
-  if (!user) {
-    $("adminShell").classList.add("hidden");
+  if (!user || !isAdminEmail(user.email)){
     $("adminLoginView").classList.remove("hidden");
-    return;
-  }
-  const emailOk = ADMIN_EMAILS.map((e) => e.toLowerCase()).includes((user.email || "").toLowerCase());
-  if (!emailOk) {
-    $("adminLoginError").textContent = "Este e-mail não tem acesso ao painel administrativo.";
-    await signOut(auth);
+    $("adminShell").classList.add("hidden");
+    if (user && !isAdminEmail(user.email)){
+      window.UI && window.UI.toast("Esse login não tem acesso ao painel admin.", "err");
+      await signOut(auth);
+    }
     return;
   }
   $("adminLoginView").classList.add("hidden");
   $("adminShell").classList.remove("hidden");
-  window.playSound && window.playSound("success");
+  await preloadLogo();
   await loadEverything();
+  if (window.UI){ window.UI.attachTiltAll(".tilt"); window.UI.attachPasswordToggles(); }
 });
 
-/* --------------------------- navegação entre seções --------------------------- */
-document.querySelectorAll(".admin-nav button[data-sec]").forEach((btn) => {
+async function preloadLogo(){
+  try{
+    const resp = await fetch("logo.png");
+    const blob = await resp.blob();
+    logoDataUrl = await new Promise((res) => { const r = new FileReader(); r.onloadend = () => res(r.result); r.readAsDataURL(blob); });
+  }catch(e){ logoDataUrl = null; }
+}
+
+/* ======================= NAV ======================= */
+document.querySelectorAll(".admin-nav [data-sec]").forEach(btn => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".admin-nav button[data-sec]").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    document.querySelectorAll(".admin-section").forEach((s) => s.classList.add("hidden"));
-    $("sec-" + btn.dataset.sec).classList.remove("hidden");
     window.playSound && window.playSound("click");
+    document.querySelectorAll(".admin-nav [data-sec]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".admin-section").forEach(s => s.classList.add("hidden"));
+    $("sec-" + btn.dataset.sec).classList.remove("hidden");
   });
 });
 
-/* --------------------------- carregar tudo --------------------------- */
-async function loadEverything() {
-  await Promise.all([loadSchedule(), loadServices(), loadPromotions(), loadClients(), loadAppointments()]);
+async function loadEverything(){
+  await Promise.all([
+    loadSchedule(), loadServices(), loadDiscounts(), loadPromotions(),
+    loadGallery(), loadAbout(), loadClients(), loadAppointments(), loadReports()
+  ]);
+  renderAdminCalendar();
   renderOverview();
+  renderFinance();
 }
 
-/* =========================================================
-   AGENDA
-   ========================================================= */
-async function loadSchedule() {
-  const snap = await getDoc(doc(db, "config", "schedule"));
-  scheduleState = snap.exists() ? { ...DEFAULT_SCHEDULE, ...snap.data() } : { ...DEFAULT_SCHEDULE };
-  renderSchedule();
+/* ======================= AGENDA (calendário por data) ======================= */
+async function loadSchedule(){
+  try{
+    const snap = await getDoc(doc(db,"config","schedule"));
+    scheduleState = snap.exists() ? Object.assign({}, DEFAULT_SCHEDULE, snap.data()) : JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
+    if (!scheduleState.availableDates) scheduleState.availableDates = {};
+  }catch(e){ scheduleState = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)); }
+  renderSlotsChips();
+  $("bufferMinutesInput").value = scheduleState.bufferMinutes || 0;
 }
 
-function renderSchedule() {
-  const wd = $("workDaysWrap");
-  wd.innerHTML = "";
-  WEEKDAYS.forEach((label, idx) => {
-    const chip = document.createElement("div");
-    const active = scheduleState.workDays.includes(idx);
-    chip.className = "chip";
-    chip.style.cursor = "pointer";
-    chip.style.borderColor = active ? "var(--accent-border)" : "";
-    chip.style.color = active ? "var(--accent)" : "";
-    chip.textContent = label;
-    chip.addEventListener("click", () => {
-      scheduleState.workDays = active
-        ? scheduleState.workDays.filter((d) => d !== idx)
-        : [...scheduleState.workDays, idx];
-      renderSchedule();
-    });
-    wd.appendChild(chip);
-  });
+function renderAdminCalendar(){
+  const base = new Date();
+  base.setDate(base.getDate() + calWeekOffset * 7);
+  const weekStart = startOfWeek(base);
+  const grid = $("adminCalGrid");
+  grid.innerHTML = "";
+  const today = todayStr();
+  const last = new Date(weekStart); last.setDate(last.getDate()+6);
+  $("calWeekLabel").textContent = `${MONTH_NAMES[weekStart.getMonth()]}${weekStart.getMonth()!==last.getMonth() ? " / " + MONTH_NAMES[last.getMonth()] : ""}`;
 
-  const slotsWrap = $("timeSlotsWrap");
-  slotsWrap.innerHTML = "";
-  [...scheduleState.timeSlots].sort().forEach((t) => {
-    const chip = document.createElement("div");
-    chip.className = "chip";
-    chip.innerHTML = `<span>${t}</span>`;
-    const rm = document.createElement("button");
-    rm.type = "button"; rm.innerHTML = "&times;";
-    rm.addEventListener("click", () => {
-      scheduleState.timeSlots = scheduleState.timeSlots.filter((s) => s !== t);
-      renderSchedule();
-    });
-    chip.appendChild(rm);
-    slotsWrap.appendChild(chip);
-  });
+  for (let i=0;i<7;i++){
+    const d = new Date(weekStart); d.setDate(d.getDate()+i);
+    const ds = toDateStr(d);
+    const isPast = ds < today;
+    const isOpen = !!scheduleState.availableDates[ds];
+    const cell = document.createElement("div");
+    cell.className = "cal-day " + (isPast ? "past" : (isOpen ? "admin-open" : "admin-closed"));
+    cell.innerHTML = `<span class="wd">${WEEKDAY_SHORT[d.getDay()]}</span><span class="dn">${d.getDate()}</span><span class="st"></span>`;
+    if (!isPast){
+      cell.addEventListener("click", () => {
+        window.playSound && window.playSound("click");
+        scheduleState.availableDates[ds] = !isOpen;
+        renderAdminCalendar();
+      });
+    }
+    grid.appendChild(cell);
+  }
+}
+$("calPrevBtn").addEventListener("click", () => { calWeekOffset--; renderAdminCalendar(); });
+$("calNextBtn").addEventListener("click", () => { calWeekOffset++; renderAdminCalendar(); });
 
-  const blockedWrap = $("blockedDatesWrap");
-  blockedWrap.innerHTML = "";
-  if (!scheduleState.blockedDates.length) blockedWrap.innerHTML = '<p class="muted">Nenhuma data bloqueada.</p>';
-  [...scheduleState.blockedDates].sort().forEach((d) => {
+function renderSlotsChips(){
+  const wrap = $("timeSlotsWrap");
+  wrap.innerHTML = "";
+  (scheduleState.timeSlots || []).sort().forEach(t => {
     const chip = document.createElement("div");
     chip.className = "chip";
-    chip.innerHTML = `<span>${fmtDatePt(d)}</span>`;
-    const rm = document.createElement("button");
-    rm.type = "button"; rm.innerHTML = "&times;";
-    rm.addEventListener("click", () => {
-      scheduleState.blockedDates = scheduleState.blockedDates.filter((x) => x !== d);
-      renderSchedule();
+    chip.innerHTML = `<span>${t}</span><button type="button" aria-label="Remover">&times;</button>`;
+    chip.querySelector("button").addEventListener("click", () => {
+      scheduleState.timeSlots = scheduleState.timeSlots.filter(x => x !== t);
+      renderSlotsChips();
     });
-    chip.appendChild(rm);
-    blockedWrap.appendChild(chip);
+    wrap.appendChild(chip);
   });
 }
-
 $("addSlotBtn").addEventListener("click", () => {
   const v = $("newSlotInput").value;
   if (!v) return;
   if (!scheduleState.timeSlots.includes(v)) scheduleState.timeSlots.push(v);
   $("newSlotInput").value = "";
-  renderSchedule();
+  renderSlotsChips();
 });
-$("addBlockedBtn").addEventListener("click", () => {
-  const v = $("newBlockedInput").value;
-  if (!v) return;
-  if (!scheduleState.blockedDates.includes(v)) scheduleState.blockedDates.push(v);
-  $("newBlockedInput").value = "";
-  renderSchedule();
-});
+
 $("saveScheduleBtn").addEventListener("click", async () => {
-  try {
-    await setDoc(doc(db, "config", "schedule"), scheduleState);
-    UI.toast("Agenda salva com sucesso.", "ok");
-  } catch { UI.toast("Não foi possível salvar a agenda.", "err"); }
+  scheduleState.bufferMinutes = Number($("bufferMinutesInput").value || 0);
+  try{
+    await setDoc(doc(db,"config","schedule"), scheduleState);
+    window.playSound && window.playSound("success");
+    window.UI.toast("Agenda salva com sucesso.", "ok");
+  }catch(e){ window.UI.toast("Erro ao salvar a agenda.", "err"); }
 });
 
-/* =========================================================
-   SERVIÇOS
-   ========================================================= */
-async function loadServices() {
-  const snap = await getDoc(doc(db, "config", "services"));
-  servicesState = snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length
-    ? snap.data().list
-    : DEFAULT_SERVICES.map((s) => ({ ...s }));
-  renderServices();
+/* ======================= SERVIÇOS ======================= */
+async function loadServices(){
+  try{
+    const snap = await getDoc(doc(db,"config","services"));
+    servicesState = (snap.exists() && Array.isArray(snap.data().items) && snap.data().items.length) ? snap.data().items : JSON.parse(JSON.stringify(DEFAULT_SERVICES));
+  }catch(e){ servicesState = JSON.parse(JSON.stringify(DEFAULT_SERVICES)); }
+  renderServicesAdmin();
 }
-
-function renderServices() {
-  const wrap = $("servicesList");
+function renderServicesAdmin(){
+  const wrap = $("servicesAdminList");
   wrap.innerHTML = "";
   servicesState.forEach((s, idx) => {
     const card = document.createElement("div");
     card.className = "glass panel";
     card.innerHTML = `
-      <div class="inline-form">
-        <div class="field" style="flex:2;"><label>Nome</label><input data-f="name" type="text" value="${escapeHtml(s.name)}"></div>
-        <div class="field"><label>Preço (R$)</label><input data-f="price" type="number" step="0.01" value="${s.price}"></div>
-        <div class="field" style="display:flex;align-items:center;gap:8px;flex:0 0 auto;">
-          <label style="margin:0;"><input data-f="active" type="checkbox" ${s.active !== false ? "checked" : ""}> Ativo</label>
-        </div>
-        <button class="btn btn-danger btn-sm" type="button" data-rm>Remover</button>
+      <div class="field-row">
+        <div class="field"><label>Nome</label><input data-f="name" value="${s.name || ""}"></div>
+        <div class="field"><label>Preço (R$)</label><input data-f="price" type="number" step="0.01" value="${s.price || 0}"></div>
       </div>
-      <div class="field" style="margin-top:12px;"><label>Descrição</label><textarea data-f="description">${escapeHtml(s.description)}</textarea></div>
+      <div class="field"><label>Descrição</label><textarea data-f="desc">${s.desc || ""}</textarea></div>
+      <button type="button" class="btn btn-danger btn-sm" data-rm>Remover serviço</button>
     `;
-    card.querySelector("[data-f='name']").addEventListener("input", (e) => s.name = e.target.value);
-    card.querySelector("[data-f='price']").addEventListener("input", (e) => s.price = Number(e.target.value));
-    card.querySelector("[data-f='active']").addEventListener("change", (e) => s.active = e.target.checked);
-    card.querySelector("[data-f='description']").addEventListener("input", (e) => s.description = e.target.value);
-    card.querySelector("[data-rm]").addEventListener("click", () => {
-      servicesState.splice(idx, 1);
-      renderServices();
+    card.querySelectorAll("[data-f]").forEach(inp => {
+      inp.addEventListener("input", () => { servicesState[idx][inp.dataset.f] = inp.type === "number" ? Number(inp.value) : inp.value; });
     });
+    card.querySelector("[data-rm]").addEventListener("click", () => { servicesState.splice(idx,1); renderServicesAdmin(); });
     wrap.appendChild(card);
   });
 }
 $("addServiceBtn").addEventListener("click", () => {
-  servicesState.push({ id: "serv_" + Date.now(), name: "Novo serviço", price: 0, description: "", active: true });
-  renderServices();
+  servicesState.push({ id:"servico-"+Date.now(), name:"Novo serviço", price:0, desc:"" });
+  renderServicesAdmin();
 });
 $("saveServicesBtn").addEventListener("click", async () => {
-  try {
-    await setDoc(doc(db, "config", "services"), { list: servicesState });
-    UI.toast("Serviços salvos com sucesso.", "ok");
-  } catch { UI.toast("Não foi possível salvar os serviços.", "err"); }
+  try{
+    await setDoc(doc(db,"config","services"), { items: servicesState });
+    window.playSound && window.playSound("success");
+    window.UI.toast("Serviços salvos.", "ok");
+  }catch(e){ window.UI.toast("Erro ao salvar serviços.", "err"); }
 });
 
-/* =========================================================
-   PROMOÇÕES
-   ========================================================= */
-async function loadPromotions() {
-  const snap = await getDoc(doc(db, "config", "promotions"));
-  promotionsState = snap.exists() && Array.isArray(snap.data().list) ? snap.data().list : [];
-  renderPromotions();
+/* ======================= DESCONTOS ======================= */
+async function loadDiscounts(){
+  try{
+    const snap = await getDoc(doc(db,"config","discounts"));
+    discountsState = (snap.exists() && Array.isArray(snap.data().tiers)) ? snap.data().tiers.slice(0,3) : [];
+  }catch(e){ discountsState = []; }
+  renderDiscounts();
 }
-function renderPromotions() {
-  const wrap = $("promotionsList");
+function renderDiscounts(){
+  const wrap = $("discountsList");
   wrap.innerHTML = "";
-  if (!promotionsState.length) wrap.innerHTML = '<p class="muted">Nenhuma promoção cadastrada.</p>';
-  promotionsState.forEach((p, idx) => {
-    const card = document.createElement("div");
-    card.className = "glass panel";
-    card.innerHTML = `
-      <div class="inline-form">
-        <div class="field" style="flex:2;"><label>Título</label><input data-f="title" type="text" value="${escapeHtml(p.title)}"></div>
-        <div class="field" style="display:flex;align-items:center;gap:8px;flex:0 0 auto;">
-          <label style="margin:0;"><input data-f="active" type="checkbox" ${p.active ? "checked" : ""}> Ativa</label>
-        </div>
-        <button class="btn btn-danger btn-sm" type="button" data-rm>Remover</button>
-      </div>
-      <div class="field" style="margin-top:12px;"><label>Descrição</label><textarea data-f="description">${escapeHtml(p.description)}</textarea></div>
+  discountsState.forEach((t, idx) => {
+    const row = document.createElement("div");
+    row.className = "inline-form glass panel";
+    row.innerHTML = `
+      <div class="field"><label>Sessão nº</label><input type="number" min="2" data-f="session" value="${t.session || 2}"></div>
+      <div class="field"><label>Desconto (%)</label><input type="number" min="0" max="90" data-f="percent" value="${t.percent || 0}"></div>
+      <div class="field"><label>Texto exibido</label><input type="text" data-f="label" value="${t.label || ""}" placeholder="Ex: Desconto de manutenção"></div>
+      <button type="button" class="btn btn-danger btn-sm" data-rm>Remover</button>
     `;
-    card.querySelector("[data-f='title']").addEventListener("input", (e) => p.title = e.target.value);
-    card.querySelector("[data-f='active']").addEventListener("change", (e) => p.active = e.target.checked);
-    card.querySelector("[data-f='description']").addEventListener("input", (e) => p.description = e.target.value);
-    card.querySelector("[data-rm]").addEventListener("click", () => { promotionsState.splice(idx, 1); renderPromotions(); });
-    wrap.appendChild(card);
+    row.querySelectorAll("[data-f]").forEach(inp => {
+      inp.addEventListener("input", () => { discountsState[idx][inp.dataset.f] = inp.type === "number" ? Number(inp.value) : inp.value; });
+    });
+    row.querySelector("[data-rm]").addEventListener("click", () => { discountsState.splice(idx,1); renderDiscounts(); });
+    wrap.appendChild(row);
+  });
+  $("addDiscountBtn").disabled = discountsState.length >= 3;
+  $("addDiscountBtn").textContent = discountsState.length >= 3 ? "Limite de 3 faixas atingido" : "+ Adicionar faixa";
+}
+$("addDiscountBtn").addEventListener("click", () => {
+  if (discountsState.length >= 3) return;
+  discountsState.push({ session: discountsState.length + 2, percent: 10, label: "Desconto de manutenção" });
+  renderDiscounts();
+});
+$("saveDiscountsBtn").addEventListener("click", async () => {
+  try{
+    await setDoc(doc(db,"config","discounts"), { tiers: discountsState.slice(0,3) });
+    window.playSound && window.playSound("success");
+    window.UI.toast("Descontos salvos.", "ok");
+  }catch(e){ window.UI.toast("Erro ao salvar descontos.", "err"); }
+});
+
+/* ======================= PROMOÇÕES ======================= */
+async function loadPromotions(){
+  try{
+    const snap = await getDoc(doc(db,"config","promotions"));
+    $("promoTextInput").value = snap.exists() ? (snap.data().text || "") : "";
+  }catch(e){ /* silencioso */ }
+}
+$("savePromotionsBtn").addEventListener("click", async () => {
+  try{
+    await setDoc(doc(db,"config","promotions"), { text: $("promoTextInput").value.trim() });
+    window.playSound && window.playSound("success");
+    window.UI.toast("Promoção salva.", "ok");
+  }catch(e){ window.UI.toast("Erro ao salvar promoção.", "err"); }
+});
+
+/* ======================= SOBRE MIM ======================= */
+async function loadAbout(){
+  try{
+    const snap = await getDoc(doc(db,"config","about"));
+    aboutState = snap.exists() ? snap.data() : {};
+  }catch(e){ aboutState = {}; }
+  $("aboutBioInput").value = aboutState.bio || "";
+  $("aboutExtendedInput").value = aboutState.bioExtended || "";
+  $("aboutInstagramInput").value = aboutState.instagram || "";
+}
+$("saveAboutBtn").addEventListener("click", async () => {
+  try{
+    const data = {
+      bio: $("aboutBioInput").value.trim(),
+      bioExtended: $("aboutExtendedInput").value.trim(),
+      instagram: $("aboutInstagramInput").value.trim()
+    };
+    await setDoc(doc(db,"config","about"), data);
+    aboutState = data;
+    window.playSound && window.playSound("success");
+    window.UI.toast("Informações salvas.", "ok");
+  }catch(e){ window.UI.toast("Erro ao salvar.", "err"); }
+});
+
+/* ======================= GALERIA ======================= */
+async function loadGallery(){
+  try{
+    const snap = await getDoc(doc(db,"config","gallery"));
+    galleryState = (snap.exists() && Array.isArray(snap.data().items)) ? snap.data().items : [];
+  }catch(e){ galleryState = []; }
+  renderGalleryAdmin();
+}
+function renderGalleryAdmin(){
+  const wrap = $("galleryAdminGrid");
+  wrap.innerHTML = "";
+  if (!galleryState.length){ wrap.innerHTML = `<p class="muted">Nenhum item publicado ainda.</p>`; return; }
+  galleryState.forEach((item, idx) => {
+    const el = document.createElement("div");
+    el.className = "gallery-admin-item";
+    const media = item.type === "video" ? `<video src="${item.url}" muted></video>` : `<img src="${item.url}" alt="">`;
+    el.innerHTML = `${media}<button class="rm" type="button" aria-label="Remover">&times;</button>${item.title ? `<div class="cap">${item.title}</div>` : ""}`;
+    el.querySelector(".rm").addEventListener("click", () => deleteGalleryItem(idx));
+    wrap.appendChild(el);
   });
 }
-$("addPromoBtn").addEventListener("click", () => {
-  promotionsState.push({ title: "Nova promoção", description: "", active: true });
-  renderPromotions();
-});
-$("savePromotionsBtn").addEventListener("click", async () => {
-  try {
-    await setDoc(doc(db, "config", "promotions"), { list: promotionsState });
-    UI.toast("Promoções salvas com sucesso.", "ok");
-  } catch { UI.toast("Não foi possível salvar as promoções.", "err"); }
+async function deleteGalleryItem(idx){
+  if (!window.confirm("Remover este item da galeria?")) return;
+  const item = galleryState[idx];
+  galleryState.splice(idx,1);
+  try{ await setDoc(doc(db,"config","gallery"), { items: galleryState }); }catch(e){ window.UI.toast("Erro ao remover.", "err"); return; }
+  if (item && item.path){ try{ await deleteObject(storageRef(storage, item.path)); }catch(e){ /* já pode ter sido removido */ } }
+  renderGalleryAdmin();
+  window.UI.toast("Item removido.", "ok");
+}
+$("galleryUploadBtn").addEventListener("click", async () => {
+  const file = $("galleryFileInput").files[0];
+  const status = $("galleryUploadStatus");
+  if (!file){ window.UI.toast("Escolha um arquivo primeiro.", "err"); return; }
+  const isVideo = file.type.startsWith("video/");
+  const isImage = file.type.startsWith("image/");
+  if (!isVideo && !isImage){ window.UI.toast("Envie uma imagem ou um vídeo.", "err"); return; }
+  const maxSize = isVideo ? 60*1024*1024 : 12*1024*1024;
+  if (file.size > maxSize){ window.UI.toast(`Arquivo muito grande (máx. ${isVideo ? "60MB" : "12MB"}).`, "err"); return; }
+
+  $("galleryUploadBtn").disabled = true;
+  status.textContent = "Enviando…";
+  try{
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    const path = `gallery/${Date.now()}-${safeName}`;
+    const sref = storageRef(storage, path);
+    await uploadBytes(sref, file);
+    const url = await getDownloadURL(sref);
+    galleryState.push({
+      id: "g"+Date.now(), type: isVideo ? "video" : "image", url, path,
+      title: $("galleryTitleInput").value.trim(),
+      testimonialText: $("galleryTestimonialInput").value.trim(),
+      testimonialAuthor: $("galleryAuthorInput").value.trim()
+    });
+    await setDoc(doc(db,"config","gallery"), { items: galleryState });
+    $("galleryFileInput").value = ""; $("galleryTitleInput").value = ""; $("galleryTestimonialInput").value = ""; $("galleryAuthorInput").value = "";
+    status.textContent = "";
+    window.playSound && window.playSound("success");
+    window.UI.toast("Item publicado na galeria.", "ok");
+    renderGalleryAdmin();
+  }catch(e){
+    status.textContent = "";
+    window.UI.toast("Erro ao enviar o arquivo.", "err");
+  }finally{
+    $("galleryUploadBtn").disabled = false;
+  }
 });
 
-/* =========================================================
-   CLIENTES
-   ========================================================= */
-async function loadClients() {
-  const snap = await getDocs(collection(db, "users"));
-  allClients = [];
-  snap.forEach((d) => allClients.push({ uid: d.id, ...d.data() }));
+/* ======================= CLIENTES ======================= */
+async function loadClients(){
+  try{
+    const snap = await getDocs(collection(db,"users"));
+    allClients = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+  }catch(e){ allClients = []; }
   renderClients(allClients);
 }
-function renderClients(list) {
-  $("clientsCountLabel").textContent = `${list.length} cliente${list.length === 1 ? "" : "s"} cadastrado${list.length === 1 ? "" : "s"}`;
+function renderClients(list){
+  $("clientCount").textContent = list.length;
   const tbody = $("clientsTable").querySelector("tbody");
   tbody.innerHTML = "";
-  if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">Nenhum cliente encontrado.</div></td></tr>`;
-    return;
-  }
-  list.forEach((c) => {
+  if (!list.length){ tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Nenhum cliente cadastrado ainda.</td></tr>`; return; }
+  list.forEach(c => {
+    const theirAppts = allAppointments.filter(a => a.uid === c.uid);
+    const concluded = theirAppts.filter(a => a.status === "concluida");
+    const totalSpent = concluded.reduce((sum,a) => sum + Number(a.finalPrice ?? a.price ?? 0), 0);
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td><b>${escapeHtml(c.name)}</b></td>
-      <td>${c.age || "—"}</td>
-      <td>${c.height ? c.height + "cm" : "—"} / ${c.weight ? c.weight + "kg" : "—"}</td>
-      <td>${escapeHtml(c.email)}</td>
-      <td>${c.createdAt && c.createdAt.toDate ? c.createdAt.toDate().toLocaleDateString("pt-BR") : "—"}</td>
+      <td>${c.name || "—"}</td>
+      <td>${c.age ?? "—"}</td>
+      <td>${c.height ?? "—"}cm / ${c.weight ?? "—"}kg</td>
+      <td>${c.email || "—"}</td>
+      <td>${concluded.length}</td>
+      <td>${money(totalSpent)}</td>
       <td class="flex gap-8">
-        <button class="btn btn-sm btn-ghost" data-pdf>Baixar ficha</button>
-        <button class="btn btn-sm btn-danger" data-del>Excluir</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-dl>Baixar ficha</button>
+        <button type="button" class="btn btn-danger btn-sm" data-del>Excluir</button>
       </td>
     `;
-    tr.querySelector("[data-pdf]").addEventListener("click", (e) => generateFichaPDF(c, e.target));
+    tr.querySelector("[data-dl]").addEventListener("click", () => generateFichaPDF(c, theirAppts));
     tr.querySelector("[data-del]").addEventListener("click", () => deleteClient(c));
     tbody.appendChild(tr);
   });
 }
-async function deleteClient(c) {
-  const ok = window.confirm(
-    `Remover o cadastro de "${c.name}" (${c.email})?\n\n` +
-    `Isso apaga a ficha/prontuário salvo no site. O login dele no Firebase ` +
-    `Authentication NÃO é apagado por aqui — se quiser bloquear o acesso ` +
-    `dele também, remova em Authentication > Users no Firebase Console.`
-  );
-  if (!ok) return;
-  try {
-    await deleteDoc(doc(db, "users", c.uid));
-    allClients = allClients.filter((x) => x.uid !== c.uid);
-    renderClients(allClients.filter((x) => (x.name || "").toLowerCase().includes($("clientSearch").value.trim().toLowerCase())));
-    renderOverview();
-    UI.toast("Cadastro removido.", "ok");
-  } catch {
-    UI.toast("Não foi possível remover. Verifique as regras do Firestore.", "err");
-  }
-}
-
 $("clientSearch").addEventListener("input", (e) => {
-  const term = e.target.value.trim().toLowerCase();
-  renderClients(allClients.filter((c) => (c.name || "").toLowerCase().includes(term)));
+  const q = e.target.value.trim().toLowerCase();
+  renderClients(allClients.filter(c => (c.name || "").toLowerCase().includes(q)));
 });
-
-/* =========================================================
-   AGENDAMENTOS
-   ========================================================= */
-async function loadAppointments() {
-  const snap = await getDocs(query(collection(db, "appointments"), orderBy("createdAt", "desc"), limit(300)));
-  allAppointments = [];
-  snap.forEach((d) => allAppointments.push({ id: d.id, ...d.data() }));
-  renderAppointments(allAppointments);
+async function deleteClient(c){
+  if (!window.confirm(`Excluir o cadastro de ${c.name || c.email}? Essa ação não remove o login dele no Firebase Authentication — só os dados salvos aqui.`)) return;
+  try{
+    await deleteDoc(doc(db,"users", c.uid));
+    allClients = allClients.filter(x => x.uid !== c.uid);
+    renderClients(allClients);
+    window.UI.toast("Cadastro excluído.", "ok");
+  }catch(e){ window.UI.toast("Erro ao excluir.", "err"); }
 }
-function renderAppointments(list) {
+
+function generateFichaPDF(client, appts){
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({ unit:"pt", format:"a4" });
+  let y = 56;
+  if (logoDataUrl){
+    try{ pdf.addImage(logoDataUrl, "PNG", 40, y-28, 150, 63); }catch(e){}
+  }
+  pdf.setFont("helvetica","normal"); pdf.setFontSize(10); pdf.setTextColor(90,90,90);
+  pdf.text("Ficha técnica do paciente", 400, y, { align:"right" });
+  pdf.text(new Date().toLocaleDateString("pt-BR"), 400, y+14, { align:"right" });
+  y += 70;
+  pdf.setDrawColor(200,200,200); pdf.line(40, y, 555, y); y += 26;
+
+  pdf.setFontSize(14); pdf.setTextColor(20,20,20); pdf.setFont("helvetica","bold");
+  pdf.text(client.name || "—", 40, y); y += 22;
+  pdf.setFont("helvetica","normal"); pdf.setFontSize(10.5); pdf.setTextColor(60,60,60);
+  const infoLine = `Idade: ${client.age ?? "—"}   |   Altura: ${client.height ?? "—"}cm   |   Peso: ${client.weight ?? "—"}kg   |   E-mail: ${client.email || "—"}`;
+  pdf.text(infoLine, 40, y); y += 26;
+
+  if (client.questionnaire){
+    const q = client.questionnaire;
+    pdf.setFont("helvetica","bold"); pdf.setFontSize(12); pdf.text("Anamnese", 40, y); y += 18;
+    pdf.setFont("helvetica","normal"); pdf.setFontSize(10);
+    const lines = [
+      ["Motivo do agendamento:", q.motivo],
+      ["Local da dor:", q.localDor],
+      ["Intensidade da dor (0-10):", String(q.intensidade ?? "—")],
+      ["Maior dificuldade de movimento:", q.dificuldade],
+      ["Observações:", q.obs || "—"]
+    ];
+    lines.forEach(([label, val]) => {
+      pdf.setFont("helvetica","bold"); pdf.text(label, 40, y); y += 14;
+      pdf.setFont("helvetica","normal");
+      const split = pdf.splitTextToSize(val || "—", 500);
+      pdf.text(split, 40, y); y += split.length * 13 + 8;
+      if (y > 740){ pdf.addPage(); y = 56; }
+    });
+    y += 10;
+  }
+
+  pdf.setFont("helvetica","bold"); pdf.setFontSize(12); pdf.text("Serviços e sessões agendadas", 40, y); y += 16;
+  if (y > 740){ pdf.addPage(); y = 56; }
+  pdf.setFont("helvetica","normal"); pdf.setFontSize(9.5);
+  if (!appts.length){
+    pdf.text("Nenhum agendamento registrado ainda.", 40, y); y += 16;
+  }else{
+    appts.sort((a,b) => (a.date||"").localeCompare(b.date||"")).forEach(a => {
+      if (y > 760){ pdf.addPage(); y = 56; }
+      pdf.text(`${fmtBR(a.date)} ${a.time} — ${a.service} — ${STATUS_LABELS[a.status]||a.status} — ${money(a.finalPrice ?? a.price)}`, 40, y);
+      y += 15;
+    });
+  }
+
+  pdf.setFontSize(8); pdf.setTextColor(140,140,140);
+  pdf.text("Raul Enrique Quiropraxia — documento gerado automaticamente e atualizado em tempo real.", 40, 812);
+  pdf.save(`ficha-${(client.name || "cliente").replace(/\s+/g,"-").toLowerCase()}.pdf`);
+}
+
+/* ======================= AGENDAMENTOS ======================= */
+async function loadAppointments(){
+  try{
+    const snap = await getDocs(collection(db,"appointments"));
+    allAppointments = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+  }catch(e){ allAppointments = []; }
+  applyApptFilters();
+}
+function applyApptFilters(){
+  const status = $("apptStatusFilter").value;
+  const from = $("apptDateFrom").value;
+  const to = $("apptDateTo").value;
+  let list = allAppointments.slice();
+  if (status) list = list.filter(a => a.status === status);
+  if (from) list = list.filter(a => a.date >= from);
+  if (to) list = list.filter(a => a.date <= to);
+  list.sort((a,b) => (b.date||"").localeCompare(a.date||"") || (b.time||"").localeCompare(a.time||""));
+  renderAppointments(list);
+}
+["apptStatusFilter","apptDateFrom","apptDateTo"].forEach(id => $(id).addEventListener("change", applyApptFilters));
+
+function renderAppointments(list){
   const tbody = $("apptTable").querySelector("tbody");
   tbody.innerHTML = "";
-  if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">Nenhum agendamento ainda.</div></td></tr>`;
+  if (!list.length){ tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Nenhum agendamento encontrado.</td></tr>`; return; }
+  list.forEach(a => {
+    const tr = document.createElement("tr");
+    const priceCell = (a.discountPercent) ? `<span class="price-struck">${money(a.price)}</span>${money(a.finalPrice)}` : money(a.finalPrice ?? a.price);
+    let actions = "";
+    if (a.status === "pendente") actions += `<button type="button" class="btn btn-accent btn-sm" data-confirm>Confirmar</button><button type="button" class="btn btn-ghost btn-sm" data-cancel>Cancelar</button>`;
+    else if (a.status === "confirmado") actions += `<button type="button" class="btn btn-accent btn-sm" data-done>Marcar concluída</button><button type="button" class="btn btn-ghost btn-sm" data-cancel>Cancelar</button>`;
+    actions += `<button type="button" class="btn btn-danger btn-sm" data-del>Excluir</button>`;
+    tr.innerHTML = `
+      <td>${a.clientName || "—"}</td>
+      <td>${a.service || "—"}</td>
+      <td>${fmtBR(a.date)}</td>
+      <td>${a.time || "—"}</td>
+      <td>${priceCell}</td>
+      <td><span class="badge ${a.status}">${STATUS_LABELS[a.status] || a.status}</span></td>
+      <td class="flex gap-8" style="flex-wrap:wrap;">${actions}</td>
+    `;
+    const confirmBtn = tr.querySelector("[data-confirm]");
+    if (confirmBtn) confirmBtn.addEventListener("click", () => updateApptStatus(a, "confirmado"));
+    const doneBtn = tr.querySelector("[data-done]");
+    if (doneBtn) doneBtn.addEventListener("click", () => updateApptStatus(a, "concluida"));
+    const cancelBtn = tr.querySelector("[data-cancel]");
+    if (cancelBtn) cancelBtn.addEventListener("click", () => updateApptStatus(a, "cancelado"));
+    tr.querySelector("[data-del]").addEventListener("click", () => deleteAppt(a));
+    tbody.appendChild(tr);
+  });
+}
+async function updateApptStatus(a, status){
+  try{
+    await setDoc(doc(db,"appointments",a.id), { status }, { merge:true });
+    a.status = status;
+    applyApptFilters(); renderOverview(); renderFinance(); renderClients(allClients);
+    window.playSound && window.playSound(status === "cancelado" ? "err" : "success");
+    window.UI.toast("Status atualizado.", "ok");
+  }catch(e){ window.UI.toast("Erro ao atualizar.", "err"); }
+}
+async function deleteAppt(a){
+  if (!window.confirm("Excluir este agendamento definitivamente? Essa ação não pode ser desfeita.")) return;
+  try{
+    await deleteDoc(doc(db,"appointments",a.id));
+    allAppointments = allAppointments.filter(x => x.id !== a.id);
+    applyApptFilters(); renderOverview(); renderFinance(); renderClients(allClients);
+    window.UI.toast("Agendamento excluído.", "ok");
+  }catch(e){ window.UI.toast("Erro ao excluir.", "err"); }
+}
+
+/* ======================= VISÃO GERAL ======================= */
+function renderOverview(){
+  $("statClients").textContent = allClients.length;
+  $("statPending").textContent = allAppointments.filter(a => a.status === "pendente").length;
+  $("statConfirmed").textContent = allAppointments.filter(a => a.status === "confirmado").length;
+  const monthPrefix = todayStr().slice(0,7);
+  const monthRevenue = allAppointments.filter(a => a.status === "confirmado" && (a.date||"").startsWith(monthPrefix))
+    .reduce((s,a) => s + Number(a.finalPrice ?? a.price ?? 0), 0);
+  $("statMonthRevenue").textContent = money(monthRevenue);
+
+  const tbody = $("overviewTable").querySelector("tbody");
+  const recent = allAppointments.slice().sort((a,b) => (b.date||"").localeCompare(a.date||"")).slice(0,8);
+  tbody.innerHTML = recent.length ? "" : `<tr><td colspan="5" class="empty-state">Nenhum agendamento ainda.</td></tr>`;
+  recent.forEach(a => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${a.clientName||"—"}</td><td>${a.service||"—"}</td><td>${fmtBR(a.date)}</td><td>${a.time||"—"}</td><td><span class="badge ${a.status}">${STATUS_LABELS[a.status]||a.status}</span></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ======================= FINANCEIRO ======================= */
+function renderFinance(){
+  const concluded = allAppointments.filter(a => a.status === "concluida");
+  const totalConcluded = concluded.reduce((s,a) => s + Number(a.finalPrice ?? a.price ?? 0), 0);
+  const monthPrefix = todayStr().slice(0,7);
+  const totalMonth = concluded.filter(a => (a.date||"").startsWith(monthPrefix)).reduce((s,a) => s + Number(a.finalPrice ?? a.price ?? 0), 0);
+  const pending = allAppointments.filter(a => a.status==="pendente"||a.status==="confirmado");
+  const totalPending = pending.reduce((s,a) => s + Number(a.finalPrice ?? a.price ?? 0), 0);
+  const avgTicket = concluded.length ? totalConcluded / concluded.length : 0;
+
+  $("finTotalConcluded").textContent = money(totalConcluded);
+  $("finTotalMonth").textContent = money(totalMonth);
+  $("finTotalPending").textContent = money(totalPending);
+  $("finAvgTicket").textContent = money(avgTicket);
+
+  const byService = {};
+  concluded.forEach(a => {
+    const key = a.service || "—";
+    if (!byService[key]) byService[key] = { count:0, total:0 };
+    byService[key].count++;
+    byService[key].total += Number(a.finalPrice ?? a.price ?? 0);
+  });
+  const tbody = $("finServiceTable").querySelector("tbody");
+  const keys = Object.keys(byService);
+  tbody.innerHTML = keys.length ? "" : `<tr><td colspan="3" class="empty-state">Ainda sem sessões finalizadas.</td></tr>`;
+  keys.forEach(k => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${k}</td><td>${byService[k].count}</td><td>${money(byService[k].total)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ======================= RELATÓRIOS SEMANAIS ======================= */
+async function loadReports(){
+  try{
+    const qy = query(collection(db,"reports"), orderBy("generatedAt","desc"), limit(60));
+    const snap = await getDocs(qy);
+    window.__reportsCache = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+  }catch(e){ window.__reportsCache = []; }
+  renderReportsList();
+}
+function renderReportsList(){
+  const list = window.__reportsCache || [];
+  const monthFilter = $("reportMonthFilter").value;
+  let filtered = monthFilter ? list.filter(r => (r.weekStart||"").startsWith(monthFilter)) : list.slice(0,4);
+  const tbody = $("reportsTable").querySelector("tbody");
+  tbody.innerHTML = "";
+  if (!filtered.length){
+    tbody.innerHTML = `<tr><td colspan="5" class="empty-state">${monthFilter ? "Esse mês ainda não tem relatórios gerados." : "Nenhum relatório gerado ainda."}</td></tr>`;
     return;
   }
-  list.forEach((a) => {
+  filtered.forEach(r => {
     const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td><b>${escapeHtml(a.userName)}</b><br><span class="muted">${escapeHtml(a.userEmail)}</span></td>
-      <td>${escapeHtml(a.service)}</td>
-      <td>${fmtDatePt(a.date)}</td>
-      <td>${a.time}</td>
-      <td>${brl(a.price)}</td>
-      <td><span class="badge ${a.status}">${a.status}</span></td>
-      <td class="flex gap-8">
-        ${a.status !== "confirmado" ? '<button class="btn btn-sm btn-accent" data-act="confirmado">Confirmar</button>' : ""}
-        ${a.status !== "cancelado" ? '<button class="btn btn-sm btn-danger" data-act="cancelado">Cancelar</button>' : ""}
-      </td>
-    `;
-    tr.querySelectorAll("[data-act]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        try {
-          await updateDoc(doc(db, "appointments", a.id), { status: btn.dataset.act });
-          a.status = btn.dataset.act;
-          renderAppointments(list);
-          renderOverview();
-          UI.toast("Status atualizado.", "ok");
-        } catch { UI.toast("Não foi possível atualizar.", "err"); }
-      });
-    });
+    const gerado = r.generatedAt && r.generatedAt.toDate ? r.generatedAt.toDate().toLocaleDateString("pt-BR") : "—";
+    tr.innerHTML = `<td>${fmtBR(r.weekStart)} a ${fmtBR(r.weekEnd)}</td><td>${gerado}</td><td>${money(r.total)}</td><td>${r.count}</td><td><a href="${r.url}" target="_blank" rel="noopener" class="link-btn">Baixar PDF</a></td>`;
     tbody.appendChild(tr);
   });
 }
-$("apptStatusFilter").addEventListener("change", (e) => {
-  const v = e.target.value;
-  renderAppointments(v ? allAppointments.filter((a) => a.status === v) : allAppointments);
-});
+$("reportMonthFilter").addEventListener("change", renderReportsList);
 
-/* =========================================================
-   VISÃO GERAL
-   ========================================================= */
-function renderOverview() {
-  $("statClients").textContent = allClients.length;
-  const pending = allAppointments.filter((a) => a.status === "pendente");
-  const confirmed = allAppointments.filter((a) => a.status === "confirmado");
-  $("statPending").textContent = pending.length;
-  $("statConfirmed").textContent = confirmed.length;
-  const revenue = [...pending, ...confirmed].reduce((sum, a) => sum + Number(a.price || 0), 0);
-  $("statRevenue").textContent = brl(revenue);
-
-  const tbody = $("recentApptTable").querySelector("tbody");
-  tbody.innerHTML = "";
-  allAppointments.slice(0, 8).forEach((a) => {
-    const tr = document.createElement("tr");
-    tr.innerHTML = `<td>${escapeHtml(a.userName)}</td><td>${escapeHtml(a.service)}</td><td>${fmtDatePt(a.date)}</td><td>${a.time}</td><td><span class="badge ${a.status}">${a.status}</span></td>`;
-    tbody.appendChild(tr);
-  });
-}
-
-/* =========================================================
-   GERAÇÃO DE FICHA EM PDF
-   ========================================================= */
-function imageUrlToDataURL(url) {
-  return fetch(url)
-    .then((r) => r.blob())
-    .then((blob) => new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result);
-      reader.onerror = reject;
-      reader.readAsDataURL(blob);
-    }))
-    .catch(() => null);
-}
-
-async function generateFichaPDF(client, triggerBtn) {
-  const originalLabel = triggerBtn.textContent;
-  triggerBtn.textContent = "Gerando...";
-  triggerBtn.disabled = true;
-  try {
-    const apptSnap = await getDocs(query(collection(db, "appointments"), where("uid", "==", client.uid)));
-    const appts = [];
-    apptSnap.forEach((d) => appts.push(d.data()));
-    appts.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+$("genReportBtn").addEventListener("click", async () => {
+  $("genReportBtn").disabled = true;
+  try{
+    const end = new Date(); const start = new Date(); start.setDate(start.getDate()-6);
+    const weekStart = toDateStr(start), weekEnd = toDateStr(end);
+    const inRange = allAppointments.filter(a => a.date >= weekStart && a.date <= weekEnd && (a.status==="confirmado"||a.status==="concluida"));
+    const total = inRange.reduce((s,a) => s + Number(a.finalPrice ?? a.price ?? 0), 0);
 
     const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({ unit: "pt", format: "a4" });
-    const pageW = pdf.internal.pageSize.getWidth();
-    let y = 50;
+    const pdf = new jsPDF({ unit:"pt", format:"a4" });
+    let y = 56;
+    if (logoDataUrl){ try{ pdf.addImage(logoDataUrl, "PNG", 40, y-28, 150, 63); }catch(e){} }
+    pdf.setFont("helvetica","bold"); pdf.setFontSize(14); pdf.setTextColor(20,20,20);
+    pdf.text("Relatório semanal de agendamentos", 400, y, { align:"right" }); y += 16;
+    pdf.setFont("helvetica","normal"); pdf.setFontSize(10); pdf.setTextColor(90,90,90);
+    pdf.text(`Período: ${fmtBR(weekStart)} a ${fmtBR(weekEnd)}`, 400, y, { align:"right" }); y += 50;
+    pdf.setDrawColor(200,200,200); pdf.line(40,y,555,y); y += 24;
 
-    const logoData = await imageUrlToDataURL("logo.png");
-    if (logoData) {
-      // logo real é bem mais larga que alta (≈2.4:1) — mantém a proporção certa
-      try { pdf.addImage(logoData, "PNG", 40, y - 24, 150, 63); } catch { /* formato não suportado, segue sem logo */ }
-    }
-    pdf.setFont("helvetica", "normal"); pdf.setFontSize(10); pdf.setTextColor(90);
-    pdf.text("Ficha técnica do paciente — gerada em " + new Date().toLocaleString("pt-BR"), 40, y + 52);
-    pdf.setTextColor(0);
-    y += 78;
+    pdf.setFont("helvetica","bold"); pdf.setFontSize(12); pdf.setTextColor(20,20,20);
+    pdf.text(`Total confirmado/finalizado: ${money(total)}`, 40, y); y += 16;
+    pdf.text(`Quantidade de sessões: ${inRange.length}`, 40, y); y += 28;
 
-    pdf.setDrawColor(200); pdf.line(40, y, pageW - 40, y); y += 24;
+    const cols = [["Data/Hora",40],["Cliente",150],["Serviço",300],["Status",430],["Valor",500]];
+    pdf.setFontSize(9.5); pdf.setFont("helvetica","bold");
+    cols.forEach(([label,x]) => pdf.text(label, x, y));
+    y += 10; pdf.setDrawColor(220,220,220); pdf.line(40,y,555,y); y += 14;
+    pdf.setFont("helvetica","normal");
+    inRange.sort((a,b) => (a.date||"").localeCompare(b.date||"")).forEach(a => {
+      if (y > 760){ pdf.addPage(); y = 56; }
+      pdf.text(`${fmtBR(a.date)} ${a.time}`, 40, y);
+      pdf.text(String(a.clientName||"—").slice(0,22), 150, y);
+      pdf.text(String(a.service||"—").slice(0,26), 300, y);
+      pdf.text(STATUS_LABELS[a.status]||a.status, 430, y);
+      pdf.text(money(a.finalPrice ?? a.price), 500, y);
+      y += 15;
+    });
 
-    pdf.setFont("helvetica", "bold"); pdf.setFontSize(13); pdf.text("Dados do paciente", 40, y); y += 20;
-    pdf.setFont("helvetica", "normal"); pdf.setFontSize(11);
-    const infoLines = [
-      `Nome: ${client.name || "—"}`,
-      `E-mail: ${client.email || "—"}`,
-      `Idade: ${client.age || "—"}    Altura: ${client.height ? client.height + " cm" : "—"}    Peso: ${client.weight ? client.weight + " kg" : "—"}`,
-    ];
-    infoLines.forEach((l) => { pdf.text(l, 40, y); y += 18; });
-    y += 8;
+    pdf.setFontSize(8); pdf.setTextColor(140,140,140);
+    pdf.text("Raul Enrique Quiropraxia — relatório gerado automaticamente pelo painel administrativo.", 40, 812);
+    const blob = pdf.output("blob");
 
-    const q = client.questionnaire;
-    if (q) {
-      pdf.setFont("helvetica", "bold"); pdf.setFontSize(13); pdf.text("Anamnese / ficha de avaliação", 40, y); y += 20;
-      pdf.setFont("helvetica", "normal"); pdf.setFontSize(11);
-      const qa = [
-        ["Motivo do agendamento", q.motivo],
-        ["Local da dor", q.onde],
-        ["Principais dores/sintomas", q.principaisDores],
-        ["Intensidade da dor (0-10)", String(q.intensidade)],
-        ["Maior dificuldade de movimento", q.dificuldadeMovimento],
-        ["Observações", q.obs || "—"],
-      ];
-      qa.forEach(([label, value]) => {
-        pdf.setFont("helvetica", "bold");
-        pdf.text(label + ":", 40, y); y += 15;
-        pdf.setFont("helvetica", "normal");
-        const split = pdf.splitTextToSize(String(value || "—"), pageW - 80);
-        pdf.text(split, 40, y); y += split.length * 14 + 8;
-        if (y > 740) { pdf.addPage(); y = 50; }
-      });
-      y += 6;
-    }
+    const path = `reports/relatorio-${weekStart}-a-${weekEnd}.pdf`;
+    const sref = storageRef(storage, path);
+    await uploadBytes(sref, blob);
+    const url = await getDownloadURL(sref);
+    await addDoc(collection(db,"reports"), { weekStart, weekEnd, total, count: inRange.length, url, path, generatedAt: serverTimestamp() });
 
-    pdf.setFont("helvetica", "bold"); pdf.setFontSize(13); pdf.text("Serviços agendados", 40, y); y += 20;
-    pdf.setFont("helvetica", "normal"); pdf.setFontSize(11);
-    if (!appts.length) {
-      pdf.text("Nenhum agendamento registrado até o momento.", 40, y); y += 18;
-    } else {
-      appts.forEach((a) => {
-        if (y > 740) { pdf.addPage(); y = 50; }
-        pdf.text(`${fmtDatePt(a.date)} às ${a.time} — ${a.service} — ${brl(a.price)} — status: ${a.status}`, 40, y);
-        y += 16;
-      });
-    }
-
-    pdf.setFontSize(9); pdf.setTextColor(140);
-    pdf.text("Documento confidencial — uso exclusivo da clínica Raul Enrique Quiropraxia.", 40, 810);
-
-    pdf.save(`ficha-${(client.name || "paciente").replace(/\s+/g, "_").toLowerCase()}.pdf`);
-    UI.toast("Ficha gerada com sucesso.", "ok");
-  } catch (err) {
-    UI.toast("Não foi possível gerar a ficha.", "err");
-  } finally {
-    triggerBtn.textContent = originalLabel;
-    triggerBtn.disabled = false;
+    window.playSound && window.playSound("success");
+    window.UI.toast("Relatório gerado e salvo.", "ok");
+    await loadReports();
+  }catch(e){
+    window.UI.toast("Erro ao gerar relatório.", "err");
+  }finally{
+    $("genReportBtn").disabled = false;
   }
-}
+});
