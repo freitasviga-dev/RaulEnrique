@@ -5,19 +5,22 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
 import {
   doc, getDoc, setDoc, addDoc, collection, query, where, getDocs,
-  runTransaction, serverTimestamp, orderBy
+  runTransaction, serverTimestamp, orderBy, limit
 } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 
 /* ---------------- defaults (usados até o admin salvar configs reais) ---------------- */
 const DEFAULT_SERVICES = [
-  { id:"avaliacao", name:"Avaliação e Ajuste Completo", price:150, desc:"Anamnese, testes ortopédicos e ajuste vertebral padrão." },
-  { id:"express", name:"Sessão Express de Manutenção", price:110, desc:"Foco em travamentos pontuais ou retornos rápidos." },
-  { id:"reabilitacao", name:"Protocolo Integrado de Reabilitação", price:220, desc:"Maior tempo de sessão, exercícios combinados e acompanhamento." }
+  { id:"avaliacao", name:"Avaliação e Ajuste Completo", price:150, desc:"Anamnese, testes ortopédicos e ajuste vertebral padrão.", minSessions:0 },
+  { id:"express", name:"Sessão Express de Manutenção", price:110, desc:"Foco em travamentos pontuais ou retornos rápidos.", minSessions:0 },
+  { id:"reabilitacao", name:"Protocolo Integrado de Reabilitação", price:220, desc:"Maior tempo de sessão, exercícios combinados e acompanhamento.", minSessions:0 }
 ];
-const DEFAULT_SCHEDULE = { timeSlots:["08:00","09:00","10:00","11:00","14:00","15:00","16:00","17:00"], bufferMinutes:0, availableDates:{} };
+const DEFAULT_SCHEDULE = { weekdayTimeSlots:{0:[],1:["08:00","09:00","10:00","11:00","14:00","15:00","16:00","17:00"],2:["08:00","09:00","10:00","11:00","14:00","15:00","16:00","17:00"],3:["08:00","09:00","10:00","11:00","14:00","15:00","16:00","17:00"],4:["08:00","09:00","10:00","11:00","14:00","15:00","16:00","17:00"],5:["08:00","09:00","10:00","11:00","14:00","15:00","16:00","17:00"],6:[]}, bufferMinutes:0, availableDates:{} };
 const STATUS_LABELS = { pendente:"Pendente", confirmado:"Confirmado", concluida:"Finalizada", cancelado:"Cancelado" };
 const WEEKDAY_SHORT = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
 const MONTH_NAMES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+
+export const PAIN_LOCATIONS = ["Cervical/pescoço","Torácica/costa","Lombar","Sacro","Ombro","Tálus/tornozelo","Punho","Cotovelo"];
+export const MOVEMENT_DIFFICULTIES = ["Abaixar","Virar o pescoço","Levantar os braços","Andar/correr"];
 
 let currentUser = null;
 let servicesState = DEFAULT_SERVICES;
@@ -29,15 +32,23 @@ let selectedTime = null;
 let takenForDate = [];
 let concludedCount = 0;
 let cliWeekOffset = 0;
+let selectedPainLocations = new Set();
+let selectedDifficulties = new Set();
 
 const $ = (id) => document.getElementById(id);
 function toDateStr(d){ return d.toISOString().slice(0,10); }
 function todayStr(){ return toDateStr(new Date()); }
-function fmtBR(dateStr){
-  const [y,m,d] = dateStr.split("-");
-  return `${d}/${m}/${y}`;
+function fmtBR(dateStr){ const [y,m,d] = dateStr.split("-"); return `${d}/${m}/${y}`; }
+function money(v){ return "R$ " + Number(v||0).toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2}); }
+
+/* altura: aceita "1,70", "1.70" ou "170" e devolve sempre em centímetros */
+function parseHeightToCm(raw){
+  if (raw == null) return null;
+  const cleaned = String(raw).trim().replace(",", ".");
+  const n = parseFloat(cleaned);
+  if (!isFinite(n) || n <= 0) return null;
+  return n <= 3 ? Math.round(n * 100) : Math.round(n);
 }
-function money(v){ return "R$ " + Number(v).toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2}); }
 
 /* ======================= TABS / AUTH FORMS ======================= */
 $("tabLogin").addEventListener("click", () => switchTab("login"));
@@ -91,16 +102,22 @@ $("registerForm").addEventListener("submit", async (e) => {
   $("registerError").textContent = "";
   const name = $("regName").value.trim();
   const age = Number($("regAge").value);
-  const height = Number($("regHeight").value);
+  const height = parseHeightToCm($("regHeight").value);
   const weight = Number($("regWeight").value);
   const email = $("regEmail").value.trim();
   const pass = $("regPassword").value;
+  if (!height){
+    $("registerError").textContent = "Informe sua altura (ex: 1,70 ou 170).";
+    window.UI && window.UI.toast("Altura inválida. Use algo como 1,70 ou 170.", "err");
+    return;
+  }
   $("registerSubmitBtn").disabled = true;
   try{
     const cred = await createUserWithEmailAndPassword(auth, email, pass);
     await setDoc(doc(db, "users", cred.user.uid), {
       name, age, height, weight, email,
       questionnaireDone:false,
+      blocked:false,
       createdAt: serverTimestamp()
     });
     $("registerForm").reset();
@@ -122,38 +139,87 @@ onAuthStateChanged(auth, async (user) => {
     $("dashView").classList.add("hidden");
     return;
   }
-  $("authView").classList.add("hidden");
-  $("dashView").classList.remove("hidden");
 
   const snap = await getDoc(doc(db, "users", user.uid));
   const data = snap.exists() ? snap.data() : {};
+
+  if (data.blocked){
+    window.UI && window.UI.toast("Esse cadastro foi removido pelo administrador. Crie uma nova conta para continuar.", "err");
+    await signOut(auth);
+    return;
+  }
+
+  $("authView").classList.add("hidden");
+  $("dashView").classList.remove("hidden");
   $("clientFirstName").textContent = (data.name || "").split(" ")[0] || "paciente";
 
   if (!data.questionnaireDone){
-    window.UI && window.UI.openModal("questModal");
+    openQuestionnaireModal(null);
   }
 
-  await Promise.all([ loadServices(), loadSchedule(), loadDiscounts(), loadPublicConfig(), loadHistory() ]);
+  await Promise.all([ loadServices(), loadSchedule(), loadDiscounts(), loadPublicConfig(), loadHistory(), loadNotification() ]);
   renderClientCalendar();
   if (window.UI){ window.UI.attachTiltAll(".tilt"); window.UI.attachPasswordToggles(); }
 });
 
-/* ======================= QUESTIONÁRIO (uma única vez) ======================= */
+/* ======================= QUESTIONÁRIO (editável) ======================= */
 const q3 = $("q3");
 q3.addEventListener("input", () => { $("q3Val").textContent = q3.value; });
+
+function renderChoiceGroup(containerId, options, selectedSet){
+  const wrap = $(containerId);
+  wrap.innerHTML = "";
+  options.forEach(opt => {
+    const chip = document.createElement("div");
+    chip.className = "choice-chip" + (selectedSet.has(opt) ? " picked" : "");
+    chip.textContent = opt;
+    chip.addEventListener("click", () => {
+      window.playSound && window.playSound("click");
+      if (selectedSet.has(opt)) selectedSet.delete(opt); else selectedSet.add(opt);
+      chip.classList.toggle("picked");
+    });
+    wrap.appendChild(chip);
+  });
+}
+
+function openQuestionnaireModal(existing){
+  selectedPainLocations = new Set(existing && Array.isArray(existing.localDor) ? existing.localDor : []);
+  selectedDifficulties = new Set(existing && Array.isArray(existing.dificuldade) ? existing.dificuldade : []);
+  renderChoiceGroup("q2Group", PAIN_LOCATIONS, selectedPainLocations);
+  renderChoiceGroup("q4Group", MOVEMENT_DIFFICULTIES, selectedDifficulties);
+  $("q1").value = existing ? (existing.motivo || "") : "";
+  $("q3").value = existing ? (existing.intensidade ?? 5) : 5;
+  $("q3Val").textContent = $("q3").value;
+  $("q5").value = existing ? (existing.obs || "") : "";
+  $("q2Error").textContent = ""; $("q4Error").textContent = "";
+  window.UI && window.UI.openModal("questModal");
+}
+
+$("editQuestBtn").addEventListener("click", async () => {
+  if (!currentUser) return;
+  try{
+    const snap = await getDoc(doc(db,"users",currentUser.uid));
+    const data = snap.exists() ? snap.data() : {};
+    openQuestionnaireModal(data.questionnaire || null);
+  }catch(e){ window.UI.toast("Não foi possível carregar suas respostas.", "err"); }
+});
 
 $("questForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!currentUser) return;
+  $("q2Error").textContent = ""; $("q4Error").textContent = "";
+  if (!selectedPainLocations.size){ $("q2Error").textContent = "Marque ao menos um local de dor."; window.UI.toast("Marque ao menos um local de dor.", "err"); return; }
+  if (!selectedDifficulties.size){ $("q4Error").textContent = "Marque ao menos uma dificuldade."; window.UI.toast("Marque ao menos uma dificuldade de movimento.", "err"); return; }
+
   $("questSubmitBtn").disabled = true;
   try{
     await setDoc(doc(db, "users", currentUser.uid), {
       questionnaireDone: true,
       questionnaire: {
         motivo: $("q1").value.trim(),
-        localDor: $("q2").value.trim(),
+        localDor: Array.from(selectedPainLocations),
         intensidade: Number($("q3").value),
-        dificuldade: $("q4").value.trim(),
+        dificuldade: Array.from(selectedDifficulties),
         obs: $("q5").value.trim(),
         respondidoEm: serverTimestamp()
       }
@@ -182,15 +248,32 @@ async function loadServices(){
   }catch(e){ /* silencioso */ }
 }
 
+function priceForService(svc){
+  const sessionNumber = concludedCount + 1;
+  const tier = getDiscountTier(sessionNumber);
+  const original = svc.price;
+  const final = tier ? +(original * (1 - tier.percent/100)).toFixed(2) : original;
+  return { sessionNumber, tier, original, final };
+}
+
 function renderServices(){
   const wrap = $("servicesGrid");
   wrap.innerHTML = "";
   servicesState.forEach(s => {
+    const locked = (s.minSessions || 0) > concludedCount;
+    const priced = priceForService(s);
     const card = document.createElement("div");
-    card.className = "glass service-card tilt" + (selectedService && selectedService.id === s.id ? " selected" : "");
+    card.className = "glass service-card tilt" + (selectedService && selectedService.id === s.id ? " selected" : "") + (locked ? " locked" : "");
     card.setAttribute("data-tilt","");
-    card.innerHTML = `<div class="glass-glint"></div><h3>${s.name}</h3><div class="price">${money(s.price)}</div><p>${s.desc || ""}</p>`;
+    card.innerHTML = `<div class="glass-glint"></div><h3>${s.name}</h3><div class="price">${money(s.price)}</div><p>${s.desc || ""}</p>` +
+      (locked ? `<p class="lock-note">🔒 Disponível a partir da ${(s.minSessions)+1}ª sessão (você já tem ${concludedCount} concluída${concludedCount===1?"":"s"})</p>` : "") +
+      (!locked && priced.tier ? `<div class="svc-discount">🎉 ${priced.tier.label || priced.tier.percent + "% off"} na sua ${priced.sessionNumber}ª sessão</div>` : "");
     card.addEventListener("click", () => {
+      if (locked){
+        window.playSound && window.playSound("err");
+        window.UI.toast(`Esse serviço libera a partir da ${(s.minSessions)+1}ª sessão.`, "err");
+        return;
+      }
       selectedService = s;
       window.playSound && window.playSound("select");
       renderServices();
@@ -206,6 +289,7 @@ async function loadSchedule(){
   try{
     const snap = await getDoc(doc(db,"config","schedule"));
     scheduleState = snap.exists() ? Object.assign({}, DEFAULT_SCHEDULE, snap.data()) : DEFAULT_SCHEDULE;
+    if (!scheduleState.weekdayTimeSlots) scheduleState.weekdayTimeSlots = DEFAULT_SCHEDULE.weekdayTimeSlots;
   }catch(e){ scheduleState = DEFAULT_SCHEDULE; }
 }
 
@@ -218,6 +302,25 @@ async function loadDiscounts(){
 
 function getDiscountTier(sessionNumber){
   return discountTiers.find(t => Number(t.session) === sessionNumber) || null;
+}
+
+/* ======================= NOTIFICAÇÃO DO ADMIN ======================= */
+async function loadNotification(){
+  try{
+    const qy = query(collection(db,"notifications"), orderBy("createdAt","desc"), limit(1));
+    const snap = await getDocs(qy);
+    if (snap.empty) return;
+    const d = snap.docs[0];
+    const data = d.data();
+    const dismissedId = localStorage.getItem("dismissedNotifId");
+    if (dismissedId === d.id) return;
+    $("noticeText").textContent = data.text || "";
+    $("noticeBanner").classList.remove("hidden");
+    $("noticeCloseBtn").onclick = () => {
+      try{ localStorage.setItem("dismissedNotifId", d.id); }catch(e){}
+      $("noticeBanner").classList.add("hidden");
+    };
+  }catch(e){ /* silencioso */ }
 }
 
 /* ---- calendário do cliente: azul = disponível, verde = selecionado, vermelho = indisponível ---- */
@@ -276,6 +379,12 @@ async function onClientDayClick(ds, isAvailable, isPast, cellEl){
   updateSummary();
 }
 
+function slotsForDate(ds){
+  const dow = new Date(ds + "T00:00:00").getDay();
+  const map = scheduleState.weekdayTimeSlots || {};
+  return map[dow] || map[String(dow)] || [];
+}
+
 async function renderSlots(){
   const wrap = $("slotsWrap");
   if (!selectedDate){ wrap.innerHTML = `<p class="muted">Selecione uma data primeiro.</p>`; return; }
@@ -285,8 +394,10 @@ async function renderSlots(){
     takenForDate = (snap.exists() && Array.isArray(snap.data().taken)) ? snap.data().taken : [];
   }catch(e){ takenForDate = []; }
 
+  const slots = slotsForDate(selectedDate);
   wrap.innerHTML = "";
-  (scheduleState.timeSlots || DEFAULT_SCHEDULE.timeSlots).forEach(t => {
+  if (!slots.length){ wrap.innerHTML = `<p class="muted">Nenhum horário configurado para esse dia da semana.</p>`; return; }
+  slots.slice().sort().forEach(t => {
     const isTaken = takenForDate.includes(t);
     const el = document.createElement("div");
     el.className = "slot" + (isTaken ? " taken" : "") + (selectedTime === t ? " selected" : "");
@@ -306,11 +417,7 @@ async function renderSlots(){
 /* ======================= RESUMO / PREÇO COM DESCONTO ======================= */
 function computeBookingPrice(){
   if (!selectedService) return null;
-  const sessionNumber = concludedCount + 1;
-  const tier = getDiscountTier(sessionNumber);
-  const original = selectedService.price;
-  const final = tier ? +(original * (1 - tier.percent/100)).toFixed(2) : original;
-  return { sessionNumber, tier, original, final };
+  return priceForService(selectedService);
 }
 
 function updateSummary(){
@@ -387,7 +494,7 @@ async function finalizeBooking(){
   const snap = await getDoc(doc(db, "users", currentUser.uid));
   const udata = snap.exists() ? snap.data() : {};
 
-  const apptRef = await addDoc(collection(db,"appointments"), {
+  await addDoc(collection(db,"appointments"), {
     uid: currentUser.uid,
     clientName: udata.name || "",
     clientEmail: udata.email || currentUser.email,
@@ -425,12 +532,13 @@ async function finalizeBooking(){
   }
   msg += `*Valor total:* ${money(priced.final)}\n` +
     `*Sinal (50%) a enviar:* ${sinal}\n\n` +
-    `Nome: ${udata.name || ""}`;
+    `Nome: ${udata.name || ""}\n\n` +
+    `Atenção: por favor, responda por este número de WhatsApp para eu confirmar certinho seu horário.`;
 
   const waUrl = `https://wa.me/5583981370049?text=${encodeURIComponent(msg)}`;
   window.playSound && window.playSound("success");
   window.UI.closeModal("confirmModal");
-  window.UI.toast("Agendamento registrado! Abrindo WhatsApp…", "ok");
+  window.UI.toast("Agendamento registrado como pendente! Abrindo WhatsApp para confirmar…", "ok");
   window.open(waUrl, "_blank");
 
   selectedService = null; selectedDate = null; selectedTime = null;
@@ -446,6 +554,7 @@ async function loadHistory(){
     const list = snap.docs.map(d => d.data());
     concludedCount = list.filter(a => a.status === "concluida").length;
     renderHistory(list);
+    renderServices();
   }catch(e){
     renderHistory([]);
   }
@@ -477,6 +586,11 @@ async function loadPublicConfig(){
     const about = snap.exists() ? snap.data() : {};
     $("aboutBioText").textContent = about.bio || "Quiropraxista dedicado a cuidar da sua coluna e qualidade de vida.";
     $("aboutExtraText").textContent = about.bioExtended || "";
+    if (about.photoUrl){
+      const img = $("aboutPhoto");
+      img.src = about.photoUrl;
+      img.classList.remove("hidden");
+    }
     if (about.instagram){
       [ "instaBtnAuth","instaBtnDash","instaBtnFooter" ].forEach(id => {
         const el = $(id);
