@@ -21,7 +21,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Agendamentos: o cliente só lê/cria os seus; o admin lê/edita todos
+    // Agendamentos: o cliente só lê/cria os seus; o admin lê/edita/apaga todos
     match /appointments/{id} {
       allow read:   if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
       allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
@@ -34,10 +34,15 @@ service cloud.firestore {
       allow write: if isSignedIn();
     }
 
-    // Serviços, agenda de trabalho e promoções — qualquer logado lê, só o admin edita
+    // Serviços, agenda, promoções, descontos, galeria, sobre-mim — qualquer logado lê, só o admin edita
     match /config/{doc} {
       allow read:  if isSignedIn();
       allow write: if isAdmin();
+    }
+
+    // Relatórios semanais gerados pelo admin — uso exclusivamente interno
+    match /reports/{id} {
+      allow read, write: if isAdmin();
     }
   }
 }
