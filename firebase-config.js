@@ -1,6 +1,6 @@
 /* =========================================================
    firebase-config.js
-   Inicializa o Firebase (Auth + Firestore) para todo o site.
+   Inicializa o Firebase (Auth + Firestore + Storage) para todo o site.
    Importado como módulo ES (<script type="module">) por app.js e admin.js.
    ========================================================= */
 
@@ -11,6 +11,7 @@ import {
   browserLocalPersistence,
 } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+import { getStorage } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-storage.js";
 import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-analytics.js";
 
 // Configuração real do projeto "raulenrique-badec"
@@ -27,6 +28,7 @@ const firebaseConfig = {
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+export const storage = getStorage(app);
 
 // Mantém o usuário logado entre visitas
 setPersistence(auth, browserLocalPersistence).catch(() => {});
