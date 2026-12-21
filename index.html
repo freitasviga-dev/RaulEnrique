@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Raul Enrique Quiropraxia — Agendamento</title>
 <meta name="description" content="Agende sua sessão de quiropraxia com Raul Enrique. Avaliação, ajuste, manutenção e reabilitação.">
 <meta name="theme-color" content="#080b11">
@@ -56,8 +56,9 @@
         </div>
         <div class="field-row">
           <div class="field">
-            <label for="regHeight">Altura (cm)</label>
-            <input id="regHeight" type="number" min="50" max="260" required placeholder="ex: 172">
+            <label for="regHeight">Altura</label>
+            <input id="regHeight" type="text" inputmode="decimal" required placeholder="ex: 1,70 ou 170">
+            <p class="hint">Pode escrever em metros (1,70) ou centímetros (170) — tanto faz.</p>
           </div>
           <div class="field">
             <label for="regWeight">Peso (kg)</label>
@@ -120,6 +121,11 @@
       <img src="logo.png" alt="" class="logo-full" style="height:60px;">
     </div>
 
+    <div class="notice-banner hidden" id="noticeBanner">
+      <div>🔔 <span id="noticeText"></span></div>
+      <button class="close-notice" id="noticeCloseBtn" aria-label="Fechar aviso">&times;</button>
+    </div>
+
     <div class="glass panel review-strip tilt" data-tilt>
       <div class="glass-glint"></div>
       <div><span class="stars">★★★★★</span> <b>Avalie sua experiência</b><p style="margin:2px 0 0;">Sua opinião ajuda outras pessoas a nos encontrar.</p></div>
@@ -133,7 +139,7 @@
     <div class="glass about-section tilt" id="aboutSection" data-tilt>
       <div class="glass-glint"></div>
       <div class="about-head">
-        <div class="logo-badge"><img src="logo-icon.png" alt=""></div>
+        <img src="logo-icon.png" alt="" class="about-photo hidden" id="aboutPhoto">
         <h2 style="margin:0;">Sobre mim</h2>
       </div>
       <p class="about-bio" id="aboutBioText">Carregando…</p>
@@ -179,7 +185,10 @@
       </div>
     </div>
 
-    <div class="section-title"><h2>Seu histórico de consultas</h2></div>
+    <div class="section-title">
+      <h2>Seu histórico de consultas</h2>
+      <button class="link-btn" id="editQuestBtn">Editar minhas respostas da anamnese</button>
+    </div>
     <div class="glass panel tilt" data-tilt>
       <div class="glass-glint"></div>
       <div class="history-list" id="historyList"><p class="muted">Nenhuma consulta no histórico ainda.</p></div>
@@ -209,8 +218,9 @@
         <textarea id="q1" required placeholder="Ex: dor nas costas após esforço físico..."></textarea>
       </div>
       <div class="field">
-        <label>2. Onde você sente a dor principal?</label>
-        <input id="q2" type="text" required placeholder="Ex: lombar, cervical, ombro direito...">
+        <label>2. Onde você sente as dores principais? <span class="hint" style="display:inline;">(pode marcar mais de uma)</span></label>
+        <div class="choice-group" id="q2Group"></div>
+        <p class="error-text" id="q2Error"></p>
       </div>
       <div class="field">
         <label>3. Intensidade da dor (0 = sem dor, 10 = insuportável)</label>
@@ -218,8 +228,9 @@
         <p class="hint">Selecionado: <b id="q3Val">5</b></p>
       </div>
       <div class="field">
-        <label>4. Qual sua maior dificuldade para se movimentar?</label>
-        <input id="q4" type="text" required placeholder="Ex: abaixar, virar o pescoço, ficar muito tempo em pé...">
+        <label>4. Qual sua maior dificuldade para se movimentar? <span class="hint" style="display:inline;">(pode marcar mais de uma)</span></label>
+        <div class="choice-group" id="q4Group"></div>
+        <p class="error-text" id="q4Error"></p>
       </div>
       <div class="field">
         <label>5. Deixe aqui qualquer observação que queira compartilhar</label>
