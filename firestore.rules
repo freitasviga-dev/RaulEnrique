@@ -17,7 +17,11 @@ service cloud.firestore {
     match /users/{uid} {
       allow read:   if isOwner(uid) || isAdmin();
       allow create: if isOwner(uid);
-      allow update: if isOwner(uid) || isAdmin();
+      // o próprio cliente pode editar seus dados e sua anamnese, mas nunca o campo "blocked" (só o admin controla isso)
+      allow update: if isAdmin() || (
+        isOwner(uid) &&
+        request.resource.data.get('blocked', false) == resource.data.get('blocked', false)
+      );
       allow delete: if isAdmin();
     }
 
@@ -43,6 +47,12 @@ service cloud.firestore {
     // Relatórios semanais gerados pelo admin — uso exclusivamente interno
     match /reports/{id} {
       allow read, write: if isAdmin();
+    }
+
+    // Avisos/notificações enviados pelo admin para todos os clientes
+    match /notifications/{id} {
+      allow read:  if isSignedIn();
+      allow write: if isAdmin();
     }
   }
 }
