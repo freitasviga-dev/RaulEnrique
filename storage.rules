@@ -1,0 +1,26 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // IMPORTANTE: troque pelo mesmo e-mail usado em ADMIN_EMAILS e em firestore.rules
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email.lower() in [
+        'raulenrique10@gmail.com'
+      ];
+    }
+
+    // Fotos e vídeos de atendimentos/depoimentos: qualquer pessoa logada no site
+    // consegue VER (pra aparecer no site), só o admin consegue enviar/apagar.
+    match /gallery/{fileName} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin()
+                   && request.resource.size < 60 * 1024 * 1024
+                   && (request.resource.contentType.matches('image/.*') || request.resource.contentType.matches('video/.*'));
+    }
+
+    // Relatórios semanais em PDF: uso exclusivamente interno do admin.
+    match /reports/{fileName} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
