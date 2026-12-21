@@ -62,6 +62,27 @@ Tanto a página do cliente quanto o painel admin podem ser "instalados":
 
 Funciona para `index.html` e para `admin.html` separadamente (cada um gera seu próprio ícone/atalho).
 
+## 5.1 Novidades desta atualização
+
+- **Anamnese com opções rápidas**: "onde dói" e "maior dificuldade" agora são botões de seleção (pode marcar mais de um), sem o cliente digitar nada — a ficha em PDF já sai com termos técnicos padronizados.
+- **Cliente pode editar a anamnese depois**: botão "Editar minhas respostas" no painel do cliente, reabre o mesmo formulário preenchido.
+- **Altura aceita qualquer formato**: "1,70", "1.70" ou "170" — o sistema converte sozinho para centímetros.
+- **Horários por dia da semana**: na Agenda, escolha o dia (aba) e cadastre horários só daquele dia — segunda pode ter horários diferentes de sábado, por exemplo.
+- **Cancelamento libera o horário**: ao cancelar ou excluir um agendamento futuro, o horário volta a ficar disponível na agenda automaticamente (não libera se o horário já passou).
+- **Exclusão de cliente agora bloqueia o acesso de verdade**: o login para de funcionar na hora. Se quiser liberar o **mesmo e-mail** para um novo cadastro, é preciso também remover o usuário em **Firebase Console → Authentication → Users** (sem isso, ele só consegue se cadastrar de novo com outro e-mail — isso é uma limitação do Firebase, não dá pra apagar o login de outra pessoa só pelo site, por segurança).
+- **Descontos**: agora aceitam também a 1ª sessão (desconto de primeira consulta), além de manutenção.
+- **Serviços com sessão mínima**: cada serviço pode exigir um número mínimo de sessões já concluídas para aparecer liberado ao cliente (ex: só libera "Reabilitação" depois de 2 sessões).
+- **Desconto visível no próprio serviço**: quando há desconto aplicável, aparece um selo verde direto no card do serviço.
+- **Notificações**: nova seção no painel para escrever um aviso e enviar para todos os clientes — aparece como uma faixa no topo do painel deles.
+- **Foto de perfil no "Sobre mim"**: envie uma foto redonda sua pelo painel.
+- **Travas de zoom/arrasto**: o site agora fica fixo no celular (sem dar zoom sozinho nem arrastar a tela ao mexer no controle de intensidade da dor).
+
+### Sobre o upload na Galeria não funcionar
+Se o upload de foto/vídeo não está indo, confira estes 2 pontos no Firebase Console (é o mais comum):
+1. **Storage está realmente ativado?** Menu lateral → Storage → se aparecer "Get started", ative.
+2. **As regras do `storage.rules` foram publicadas?** Storage → aba Rules → cole o conteúdo do arquivo `storage.rules` deste pacote → Publicar.
+Se os dois já estiverem certos e mesmo assim der erro, me mande a mensagem de erro exata que aparece (o toast vermelho) que eu te ajudo a identificar.
+
 ## 6. Arquivos deste pacote
 
 | Arquivo | Função |
