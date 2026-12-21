@@ -1,57 +1,84 @@
 /* =========================================================
-   sound.js — efeitos sonoros sintetizados (Web Audio API)
-   Nenhum arquivo de áudio externo é necessário.
-   Uso: playSound('click' | 'success' | 'error' | 'open' | 'notify')
+   sound.js — efeitos sonoros sintetizados (sem arquivos de áudio)
+   Som "gostoso de ouvir", desbloqueado a partir do 1º toque em
+   QUALQUER lugar do site (capture-phase, document-level).
    ========================================================= */
-(function () {
+(function(){
   let ctx = null;
-  function getCtx() {
-    if (!ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      ctx = new AC();
-    }
-    if (ctx.state === 'suspended') ctx.resume();
+  let master = null;
+  let unlocked = false;
+
+  function ensureCtx(){
+    if (ctx) return ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = 0.9;
+    master.connect(ctx.destination);
     return ctx;
   }
 
-  function tone(freq, start, dur, type, gainPeak, slideTo) {
-    const c = getCtx();
-    if (!c) return;
-    const osc = c.createOscillator();
-    const gain = c.createGain();
-    osc.type = type || 'sine';
-    osc.frequency.setValueAtTime(freq, c.currentTime + start);
-    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, c.currentTime + start + dur);
-    gain.gain.setValueAtTime(0.0001, c.currentTime + start);
-    gain.gain.exponentialRampToValueAtTime(gainPeak || 0.18, c.currentTime + start + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + start + dur);
-    osc.connect(gain).connect(c.destination);
-    osc.start(c.currentTime + start);
-    osc.stop(c.currentTime + start + dur + 0.05);
+  function silentBlip(){
+    try{
+      const buffer = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      src.connect(ctx.destination);
+      src.start(0);
+    }catch(e){ /* ignore */ }
   }
 
-  const presets = {
-    click: () => tone(720, 0, 0.07, 'sine', 0.12, 520),
-    open: () => { tone(420, 0, 0.14, 'sine', 0.1, 680); tone(840, 0.03, 0.12, 'sine', 0.05); },
-    success: () => { tone(520, 0, 0.12, 'sine', 0.14, 620); tone(780, 0.1, 0.16, 'sine', 0.14, 980); },
-    error: () => { tone(220, 0, 0.18, 'sawtooth', 0.09, 140); },
-    notify: () => { tone(900, 0, 0.09, 'triangle', 0.1); tone(1200, 0.09, 0.09, 'triangle', 0.08); },
-  };
+  function unlock(){
+    const c = ensureCtx();
+    if (!c) return;
+    if (c.state === "suspended"){
+      c.resume().then(() => { unlocked = true; silentBlip(); });
+    }else{
+      unlocked = true; silentBlip();
+    }
+  }
 
-  window.playSound = function (name) {
-    try {
-      const fn = presets[name] || presets.click;
-      fn();
-    } catch (e) { /* ambiente sem áudio disponível — ignora silenciosamente */ }
-  };
-
-  // libera o AudioContext no primeiro gesto do usuário (política dos navegadores)
-  const unlock = () => {
-    const c = getCtx();
-    if (c && c.state === 'suspended') c.resume();
-  };
-  ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evt) => {
-    window.addEventListener(evt, unlock, { passive: true });
+  ["pointerdown","touchstart","mousedown","keydown"].forEach(evt => {
+    document.addEventListener(evt, unlock, { capture:true, passive:true });
   });
+
+  function tone(freq, duration, type, startGain, opts){
+    const c = ensureCtx();
+    if (!c) return;
+    const run = () => {
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      if (opts && opts.glideTo) osc.frequency.exponentialRampToValueAtTime(opts.glideTo, now + duration);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(startGain, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain); gain.connect(master);
+      osc.start(now); osc.stop(now + duration + 0.05);
+    };
+    if (c.state === "suspended"){ c.resume().then(run); } else { run(); }
+  }
+
+  const PRESETS = {
+    click:   () => tone(760, 0.10, "sine", 0.10),
+    select:  () => { tone(620, 0.09, "sine", 0.09); setTimeout(() => tone(880, 0.12, "sine", 0.08), 55); },
+    open:    () => tone(520, 0.16, "sine", 0.09, { glideTo: 720 }),
+    success: () => { tone(660, 0.1, "sine", 0.1); setTimeout(() => tone(990, 0.18, "sine", 0.1), 90); },
+    err:     () => tone(220, 0.22, "sine", 0.1, { glideTo: 160 })
+  };
+
+  window.playSound = function(name){
+    const fn = PRESETS[name] || PRESETS.click;
+    try{ fn(); }catch(e){ /* áudio indisponível neste dispositivo */ }
+  };
+
+  /* clique discreto em botões genéricos que não disparam um som próprio
+     (evita tocar duas vezes em elementos que já chamam playSound manualmente) */
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("button, .tab");
+    if (el && !el.dataset.sound) window.playSound("click");
+  }, false);
 })();
