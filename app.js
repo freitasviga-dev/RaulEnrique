@@ -1,445 +1,529 @@
-/* =========================================================
-   app.js — lógica do site do cliente (index.html)
-   ========================================================= */
 import { auth, db } from "./firebase-config.js";
 import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  onAuthStateChanged,
-  signOut,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
 import {
-  doc, getDoc, setDoc, addDoc, collection,
-  query, where, getDocs, runTransaction, serverTimestamp, arrayUnion,
+  doc, getDoc, setDoc, addDoc, collection, query, where, getDocs,
+  runTransaction, serverTimestamp, orderBy
 } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 
-/* --------------------------- configurações / fallback --------------------------- */
-const GOOGLE_REVIEW_URL = "https://share.google/83p4Nedt1tdauYiOr";
-const WHATSAPP_NUMBER = "5583981370049";
-
+/* ---------------- defaults (usados até o admin salvar configs reais) ---------------- */
 const DEFAULT_SERVICES = [
-  { id: "avaliacao", name: "Avaliação e Ajuste Completo", price: 150, description: "Anamnese, testes ortopédicos e ajuste vertebral padrão.", active: true },
-  { id: "express", name: "Sessão Express de Manutenção", price: 110, description: "Foco em travamentos pontuais ou retornos rápidos, mantendo o giro da agenda.", active: true },
-  { id: "protocolo", name: "Protocolo Integrado de Reabilitação", price: 220, description: "Maior tempo de sessão, exercícios combinados e acompanhamento do quadro clínico.", active: true },
+  { id:"avaliacao", name:"Avaliação e Ajuste Completo", price:150, desc:"Anamnese, testes ortopédicos e ajuste vertebral padrão." },
+  { id:"express", name:"Sessão Express de Manutenção", price:110, desc:"Foco em travamentos pontuais ou retornos rápidos." },
+  { id:"reabilitacao", name:"Protocolo Integrado de Reabilitação", price:220, desc:"Maior tempo de sessão, exercícios combinados e acompanhamento." }
 ];
-const DEFAULT_SCHEDULE = {
-  workDays: [1, 2, 3, 4, 5, 6],
-  timeSlots: ["08:00", "09:00", "10:00", "11:00", "14:00", "15:00", "16:00", "17:00"],
-  blockedDates: [],
-};
+const DEFAULT_SCHEDULE = { timeSlots:["08:00","09:00","10:00","11:00","14:00","15:00","16:00","17:00"], bufferMinutes:0, availableDates:{} };
+const STATUS_LABELS = { pendente:"Pendente", confirmado:"Confirmado", concluida:"Finalizada", cancelado:"Cancelado" };
+const WEEKDAY_SHORT = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+const MONTH_NAMES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 
-/* --------------------------- estado --------------------------- */
 let currentUser = null;
-let currentProfile = null;
-let services = DEFAULT_SERVICES;
-let schedule = DEFAULT_SCHEDULE;
+let servicesState = DEFAULT_SERVICES;
+let scheduleState = DEFAULT_SCHEDULE;
+let discountTiers = [];
 let selectedService = null;
 let selectedDate = null;
 let selectedTime = null;
+let takenForDate = [];
+let concludedCount = 0;
+let cliWeekOffset = 0;
 
 const $ = (id) => document.getElementById(id);
-const brl = (n) => "R$ " + Number(n).toFixed(2).replace(".", ",");
-const fmtDatePt = (iso) => {
-  const [y, m, d] = iso.split("-");
+function toDateStr(d){ return d.toISOString().slice(0,10); }
+function todayStr(){ return toDateStr(new Date()); }
+function fmtBR(dateStr){
+  const [y,m,d] = dateStr.split("-");
   return `${d}/${m}/${y}`;
-};
+}
+function money(v){ return "R$ " + Number(v).toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2}); }
 
-/* --------------------------- efeito 3D nos cartões estáticos --------------------------- */
-if (window.UI) window.UI.attachTiltAll(".tilt");
-
-/* --------------------------- tabs login/cadastro --------------------------- */
-document.querySelectorAll(".tab").forEach((tab) => {
-  tab.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
-    tab.classList.add("active");
-    window.playSound && window.playSound("click");
-    if (tab.dataset.tab === "login") {
-      $("loginForm").classList.remove("hidden");
-      $("registerForm").classList.add("hidden");
-    } else {
-      $("registerForm").classList.remove("hidden");
-      $("loginForm").classList.add("hidden");
-    }
-  });
-});
-
-/* --------------------------- botões avaliar no Google --------------------------- */
-["googleReviewBtnAuth", "googleReviewBtnDash", "googleReviewBtnFooter"].forEach((id) => {
-  const el = $(id);
-  if (el) el.addEventListener("click", () => {
-    window.playSound && window.playSound("click");
-    window.open(GOOGLE_REVIEW_URL, "_blank", "noopener");
-  });
-});
-
-/* --------------------------- login --------------------------- */
-$("loginForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const btn = $("loginSubmit");
-  const spinner = btn.querySelector(".spinner");
-  $("loginError").textContent = "";
-  btn.disabled = true; spinner.classList.remove("hidden");
-  try {
-    await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPassword").value);
-    window.playSound && window.playSound("success");
-    e.target.reset();
-  } catch (err) {
-    $("loginError").textContent = traduzErro(err);
-    window.playSound && window.playSound("error");
-  } finally {
-    btn.disabled = false; spinner.classList.add("hidden");
-  }
-});
-
-/* --------------------------- cadastro --------------------------- */
-$("registerForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const btn = $("registerSubmit");
-  const spinner = btn.querySelector(".spinner");
-  $("registerError").textContent = "";
-  btn.disabled = true; spinner.classList.remove("hidden");
-  try {
-    const email = $("regEmail").value.trim();
-    const cred = await createUserWithEmailAndPassword(auth, email, $("regPassword").value);
-    await setDoc(doc(db, "users", cred.user.uid), {
-      name: $("regName").value.trim(),
-      height: Number($("regHeight").value),
-      weight: Number($("regWeight").value),
-      age: Number($("regAge").value),
-      email,
-      questionnaireDone: false,
-      createdAt: serverTimestamp(),
-    });
-    window.playSound && window.playSound("success");
-    e.target.reset();
-  } catch (err) {
-    $("registerError").textContent = traduzErro(err);
-    window.playSound && window.playSound("error");
-  } finally {
-    btn.disabled = false; spinner.classList.add("hidden");
-  }
-});
-
-function traduzErro(err) {
-  const c = err.code || "";
-  if (c.includes("email-already-in-use")) return "Este e-mail já está cadastrado. Tente entrar.";
-  if (c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found")) return "E-mail ou senha incorretos.";
-  if (c.includes("weak-password")) return "A senha precisa ter pelo menos 6 caracteres.";
-  if (c.includes("invalid-email")) return "E-mail inválido.";
-  return "Não foi possível concluir. Tente novamente em instantes.";
+/* ======================= TABS / AUTH FORMS ======================= */
+$("tabLogin").addEventListener("click", () => switchTab("login"));
+$("tabRegister").addEventListener("click", () => switchTab("register"));
+$("goRegister").addEventListener("click", () => switchTab("register"));
+function switchTab(which){
+  const isLogin = which === "login";
+  $("tabLogin").classList.toggle("active", isLogin);
+  $("tabRegister").classList.toggle("active", !isLogin);
+  $("loginForm").classList.toggle("hidden", !isLogin);
+  $("registerForm").classList.toggle("hidden", isLogin);
+  $("authSwitchHint").innerHTML = isLogin
+    ? `Ainda não tem conta? <span class="link-btn" id="goRegister2">Criar conta</span>`
+    : `Já tem conta? <span class="link-btn" id="goLogin2">Entrar</span>`;
+  const g2 = $("goRegister2"); if (g2) g2.addEventListener("click", () => switchTab("register"));
+  const l2 = $("goLogin2"); if (l2) l2.addEventListener("click", () => switchTab("login"));
 }
 
-/* --------------------------- logout --------------------------- */
+function traduzErro(code){
+  const map = {
+    "auth/invalid-email":"E-mail inválido.",
+    "auth/user-not-found":"Não encontramos uma conta com esse e-mail.",
+    "auth/wrong-password":"Senha incorreta.",
+    "auth/invalid-credential":"E-mail ou senha incorretos.",
+    "auth/email-already-in-use":"Já existe uma conta com esse e-mail.",
+    "auth/weak-password":"A senha precisa ter pelo menos 6 caracteres.",
+    "auth/too-many-requests":"Muitas tentativas. Tente novamente em instantes."
+  };
+  return map[code] || "Ocorreu um erro. Tente novamente.";
+}
+
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("loginError").textContent = "";
+  const email = $("loginEmail").value.trim();
+  const pass = $("loginPassword").value;
+  $("loginSubmitBtn").disabled = true;
+  try{
+    await signInWithEmailAndPassword(auth, email, pass);
+    $("loginForm").reset();
+  }catch(err){
+    $("loginError").textContent = traduzErro(err.code);
+    window.UI && window.UI.toast(traduzErro(err.code), "err");
+  }finally{
+    $("loginSubmitBtn").disabled = false;
+  }
+});
+
+$("registerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("registerError").textContent = "";
+  const name = $("regName").value.trim();
+  const age = Number($("regAge").value);
+  const height = Number($("regHeight").value);
+  const weight = Number($("regWeight").value);
+  const email = $("regEmail").value.trim();
+  const pass = $("regPassword").value;
+  $("registerSubmitBtn").disabled = true;
+  try{
+    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+    await setDoc(doc(db, "users", cred.user.uid), {
+      name, age, height, weight, email,
+      questionnaireDone:false,
+      createdAt: serverTimestamp()
+    });
+    $("registerForm").reset();
+  }catch(err){
+    $("registerError").textContent = traduzErro(err.code);
+    window.UI && window.UI.toast(traduzErro(err.code), "err");
+  }finally{
+    $("registerSubmitBtn").disabled = false;
+  }
+});
+
 $("logoutBtn").addEventListener("click", () => signOut(auth));
 
-/* --------------------------- troca de view conforme login --------------------------- */
+/* ======================= AUTH STATE ======================= */
 onAuthStateChanged(auth, async (user) => {
   currentUser = user;
-  if (!user) {
+  if (!user){
     $("authView").classList.remove("hidden");
     $("dashView").classList.add("hidden");
     return;
   }
-  const snap = await getDoc(doc(db, "users", user.uid));
-  if (!snap.exists()) { await signOut(auth); return; }
-  currentProfile = snap.data();
-
   $("authView").classList.add("hidden");
   $("dashView").classList.remove("hidden");
-  $("welcomeName").textContent = (currentProfile.name || "").split(" ")[0] || "paciente";
 
-  await Promise.all([loadServices(), loadSchedule(), loadPromotions()]);
-  renderServices();
+  const snap = await getDoc(doc(db, "users", user.uid));
+  const data = snap.exists() ? snap.data() : {};
+  $("clientFirstName").textContent = (data.name || "").split(" ")[0] || "paciente";
 
-  if (!currentProfile.questionnaireDone) {
-    UI.openModal($("questModal"));
+  if (!data.questionnaireDone){
+    window.UI && window.UI.openModal("questModal");
   }
+
+  await Promise.all([ loadServices(), loadSchedule(), loadDiscounts(), loadPublicConfig(), loadHistory() ]);
+  renderClientCalendar();
+  if (window.UI){ window.UI.attachTiltAll(".tilt"); window.UI.attachPasswordToggles(); }
 });
 
-/* --------------------------- questionário (uma única vez) --------------------------- */
-const q4 = $("q4");
-q4.addEventListener("input", () => { $("q4Val").textContent = q4.value; });
+/* ======================= QUESTIONÁRIO (uma única vez) ======================= */
+const q3 = $("q3");
+q3.addEventListener("input", () => { $("q3Val").textContent = q3.value; });
 
 $("questForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const btn = $("questSubmit");
-  const spinner = btn.querySelector(".spinner");
-  $("questError").textContent = "";
-  btn.disabled = true; spinner.classList.remove("hidden");
-  try {
-    const answers = {
-      motivo: $("q1").value.trim(),
-      onde: $("q2").value.trim(),
-      principaisDores: $("q3").value.trim(),
-      intensidade: Number($("q4").value),
-      dificuldadeMovimento: $("q5").value.trim(),
-      obs: $("qObs").value.trim(),
-      respondidoEm: serverTimestamp(),
-    };
+  if (!currentUser) return;
+  $("questSubmitBtn").disabled = true;
+  try{
     await setDoc(doc(db, "users", currentUser.uid), {
-      questionnaire: answers,
       questionnaireDone: true,
-    }, { merge: true });
-    currentProfile.questionnaireDone = true;
-    currentProfile.questionnaire = answers;
-    UI.closeModal($("questModal"));
-    UI.toast("Ficha salva. Agora é só escolher seu horário!", "ok");
-  } catch (err) {
-    $("questError").textContent = "Não foi possível salvar. Tente novamente.";
-    window.playSound && window.playSound("error");
-  } finally {
-    btn.disabled = false; spinner.classList.add("hidden");
+      questionnaire: {
+        motivo: $("q1").value.trim(),
+        localDor: $("q2").value.trim(),
+        intensidade: Number($("q3").value),
+        dificuldade: $("q4").value.trim(),
+        obs: $("q5").value.trim(),
+        respondidoEm: serverTimestamp()
+      }
+    }, { merge:true });
+    window.UI && window.UI.closeModal("questModal");
+    window.UI && window.UI.toast("Obrigado! Suas informações foram registradas.", "ok");
+  }catch(err){
+    window.UI && window.UI.toast("Não foi possível salvar. Tente novamente.", "err");
+  }finally{
+    $("questSubmitBtn").disabled = false;
   }
 });
 
-/* --------------------------- carregar configs (serviços / agenda / promoções) --------------------------- */
-async function loadServices() {
-  try {
-    const snap = await getDoc(doc(db, "config", "services"));
-    services = (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length)
-      ? snap.data().list.filter((s) => s.active !== false)
-      : DEFAULT_SERVICES;
-  } catch { services = DEFAULT_SERVICES; }
+/* ======================= SERVIÇOS / PROMOÇÕES ======================= */
+async function loadServices(){
+  try{
+    const snap = await getDoc(doc(db,"config","services"));
+    servicesState = (snap.exists() && Array.isArray(snap.data().items) && snap.data().items.length) ? snap.data().items : DEFAULT_SERVICES;
+  }catch(e){ servicesState = DEFAULT_SERVICES; }
+  renderServices();
+
+  try{
+    const promoSnap = await getDoc(doc(db,"config","promotions"));
+    const promo = promoSnap.exists() ? promoSnap.data() : null;
+    $("promoLine").textContent = (promo && promo.text) ? "🎁 " + promo.text : "";
+  }catch(e){ /* silencioso */ }
 }
 
-async function loadSchedule() {
-  try {
-    const snap = await getDoc(doc(db, "config", "schedule"));
-    schedule = snap.exists() ? { ...DEFAULT_SCHEDULE, ...snap.data() } : DEFAULT_SCHEDULE;
-  } catch { schedule = DEFAULT_SCHEDULE; }
-}
-
-async function loadPromotions() {
-  const wrap = $("promoStrip");
+function renderServices(){
+  const wrap = $("servicesGrid");
   wrap.innerHTML = "";
-  try {
-    const snap = await getDoc(doc(db, "config", "promotions"));
-    const list = snap.exists() ? (snap.data().list || []).filter((p) => p.active) : [];
-    if (!list.length) return;
-    list.forEach((p) => {
-      const div = document.createElement("div");
-      div.className = "glass pay-notice tilt";
-      div.style.marginTop = "18px";
-      div.innerHTML = `<b>${escapeHtml(p.title)}</b><br>${escapeHtml(p.description || "")}`;
-      wrap.appendChild(div);
-      UI.attachTilt(div, 3);
-    });
-  } catch { /* silencioso */ }
-}
-
-function escapeHtml(s) {
-  return String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-}
-
-/* --------------------------- serviços --------------------------- */
-function renderServices() {
-  const grid = $("servicesGrid");
-  grid.innerHTML = "";
-  $("servicesCount").textContent = services.length + (services.length === 1 ? " serviço" : " serviços");
-  services.forEach((s) => {
+  servicesState.forEach(s => {
     const card = document.createElement("div");
-    card.className = "glass service-card tilt";
-    card.innerHTML = `
-      <div class="glass-glint"></div>
-      <h3>${escapeHtml(s.name)}</h3>
-      <div class="price">${brl(s.price)}</div>
-      <p>${escapeHtml(s.description || "")}</p>`;
-    card.addEventListener("click", () => selectService(s, card));
-    grid.appendChild(card);
-    UI.attachTilt(card, 5);
+    card.className = "glass service-card tilt" + (selectedService && selectedService.id === s.id ? " selected" : "");
+    card.setAttribute("data-tilt","");
+    card.innerHTML = `<div class="glass-glint"></div><h3>${s.name}</h3><div class="price">${money(s.price)}</div><p>${s.desc || ""}</p>`;
+    card.addEventListener("click", () => {
+      selectedService = s;
+      window.playSound && window.playSound("select");
+      renderServices();
+      updateSummary();
+    });
+    wrap.appendChild(card);
   });
+  if (window.UI) window.UI.attachTiltAll(".service-card.tilt");
 }
 
-function selectService(service, cardEl) {
-  selectedService = service;
-  document.querySelectorAll(".service-card").forEach((c) => c.classList.remove("selected"));
-  cardEl.classList.add("selected");
-  window.playSound && window.playSound("click");
-  $("bookingSectionTitle").classList.remove("hidden");
-  $("bookingGrid").classList.remove("hidden");
-  $("bookingGrid").scrollIntoView({ behavior: "smooth", block: "start" });
-  selectedTime = null;
-  renderSlots();
-  updateSummary();
+/* ======================= AGENDA (admin-controlled) ======================= */
+async function loadSchedule(){
+  try{
+    const snap = await getDoc(doc(db,"config","schedule"));
+    scheduleState = snap.exists() ? Object.assign({}, DEFAULT_SCHEDULE, snap.data()) : DEFAULT_SCHEDULE;
+  }catch(e){ scheduleState = DEFAULT_SCHEDULE; }
 }
 
-/* --------------------------- data e horários --------------------------- */
-const dateInput = $("dateInput");
-const today = new Date();
-dateInput.min = today.toISOString().slice(0, 10);
+async function loadDiscounts(){
+  try{
+    const snap = await getDoc(doc(db,"config","discounts"));
+    discountTiers = (snap.exists() && Array.isArray(snap.data().tiers)) ? snap.data().tiers.slice(0,3) : [];
+  }catch(e){ discountTiers = []; }
+}
 
-dateInput.addEventListener("change", async () => {
-  const val = dateInput.value;
-  if (!val) return;
-  const day = new Date(val + "T12:00:00").getDay();
-  if (!schedule.workDays.includes(day)) {
-    UI.toast("Não atendemos nesse dia da semana. Escolha outra data.", "err");
-    dateInput.value = "";
-    selectedDate = null;
-    renderSlots();
+function getDiscountTier(sessionNumber){
+  return discountTiers.find(t => Number(t.session) === sessionNumber) || null;
+}
+
+/* ---- calendário do cliente: azul = disponível, verde = selecionado, vermelho = indisponível ---- */
+function startOfWeek(dateObj){
+  const d = new Date(dateObj);
+  const day = d.getDay(); // 0=domingo
+  d.setDate(d.getDate() - day);
+  d.setHours(0,0,0,0);
+  return d;
+}
+
+function renderClientCalendar(){
+  const base = new Date();
+  base.setDate(base.getDate() + cliWeekOffset * 7);
+  const weekStart = startOfWeek(base);
+  const grid = $("cliCalGrid");
+  grid.innerHTML = "";
+  const today = todayStr();
+
+  const last = new Date(weekStart); last.setDate(last.getDate()+6);
+  $("cliCalLabel").textContent = `${MONTH_NAMES[weekStart.getMonth()]}${weekStart.getMonth()!==last.getMonth() ? " / " + MONTH_NAMES[last.getMonth()] : ""}`;
+
+  for (let i=0;i<7;i++){
+    const d = new Date(weekStart); d.setDate(d.getDate()+i);
+    const ds = toDateStr(d);
+    const isPast = ds < today;
+    const isAvailable = !!scheduleState.availableDates[ds];
+    const cell = document.createElement("div");
+    cell.className = "cal-day";
+    if (isPast){ cell.classList.add("past"); }
+    else if (selectedDate === ds){ cell.classList.add("cli-selected"); }
+    else if (isAvailable){ cell.classList.add("cli-available"); }
+    else { cell.classList.add("cli-unavailable"); }
+    cell.innerHTML = `<span class="wd">${WEEKDAY_SHORT[d.getDay()]}</span><span class="dn">${d.getDate()}</span><span class="st"></span>`;
+    cell.addEventListener("click", () => onClientDayClick(ds, isAvailable, isPast, cell));
+    grid.appendChild(cell);
+  }
+}
+$("cliCalPrev").addEventListener("click", () => { cliWeekOffset--; renderClientCalendar(); });
+$("cliCalNext").addEventListener("click", () => { cliWeekOffset++; renderClientCalendar(); });
+
+async function onClientDayClick(ds, isAvailable, isPast, cellEl){
+  if (isPast) return;
+  if (!isAvailable){
+    window.playSound && window.playSound("err");
+    window.UI && window.UI.toast("Dia indisponível. Escolha outra data destacada em azul.", "err");
+    cellEl.classList.add("shake");
+    setTimeout(() => cellEl.classList.remove("shake"), 450);
     return;
   }
-  if ((schedule.blockedDates || []).includes(val)) {
-    UI.toast("Esta data não está disponível. Escolha outra.", "err");
-    dateInput.value = "";
-    selectedDate = null;
-    renderSlots();
-    return;
-  }
-  selectedDate = val;
+  window.playSound && window.playSound("select");
+  selectedDate = ds;
   selectedTime = null;
+  renderClientCalendar();
   await renderSlots();
   updateSummary();
-});
+}
 
-async function renderSlots() {
+async function renderSlots(){
   const wrap = $("slotsWrap");
-  wrap.innerHTML = "";
-  if (!selectedDate) {
-    wrap.innerHTML = '<p class="muted">Selecione uma data para ver os horários.</p>';
-    return;
-  }
-  let taken = [];
-  try {
-    const availSnap = await getDoc(doc(db, "availability", selectedDate));
-    taken = availSnap.exists() ? (availSnap.data().taken || []) : [];
-  } catch { taken = []; }
+  if (!selectedDate){ wrap.innerHTML = `<p class="muted">Selecione uma data primeiro.</p>`; return; }
+  wrap.innerHTML = `<p class="muted">Carregando horários…</p>`;
+  try{
+    const snap = await getDoc(doc(db,"availability",selectedDate));
+    takenForDate = (snap.exists() && Array.isArray(snap.data().taken)) ? snap.data().taken : [];
+  }catch(e){ takenForDate = []; }
 
-  schedule.timeSlots.forEach((t) => {
-    const btn = document.createElement("div");
-    const isTaken = taken.includes(t);
-    btn.className = "slot" + (isTaken ? " taken" : "");
-    btn.textContent = t;
-    if (!isTaken) {
-      btn.addEventListener("click", () => {
+  wrap.innerHTML = "";
+  (scheduleState.timeSlots || DEFAULT_SCHEDULE.timeSlots).forEach(t => {
+    const isTaken = takenForDate.includes(t);
+    const el = document.createElement("div");
+    el.className = "slot" + (isTaken ? " taken" : "") + (selectedTime === t ? " selected" : "");
+    el.textContent = t;
+    if (!isTaken){
+      el.addEventListener("click", () => {
+        window.playSound && window.playSound("select");
         selectedTime = t;
-        document.querySelectorAll(".slot").forEach((s) => s.classList.remove("selected"));
-        btn.classList.add("selected");
-        window.playSound && window.playSound("click");
+        renderSlots();
         updateSummary();
       });
     }
-    wrap.appendChild(btn);
+    wrap.appendChild(el);
   });
 }
 
-/* --------------------------- resumo + confirmação --------------------------- */
-function updateSummary() {
-  const box = $("summaryBox");
-  const btn = $("confirmBookingBtn");
-  if (!selectedService || !selectedDate || !selectedTime) {
-    box.innerHTML = '<p class="muted">Selecione serviço, data e horário.</p>';
-    btn.disabled = true;
-    return;
-  }
-  const half = selectedService.price / 2;
-  box.innerHTML = `
-    <div class="summary-line"><span>Serviço</span><b>${escapeHtml(selectedService.name)}</b></div>
-    <div class="summary-line"><span>Data</span><b>${fmtDatePt(selectedDate)}</b></div>
-    <div class="summary-line"><span>Horário</span><b>${selectedTime}</b></div>
-    <div class="summary-total"><span>Total</span><span class="amt">${brl(selectedService.price)}</span></div>
-    <p class="hint" style="margin-top:10px;">Sinal para confirmar: ${brl(half)} (50%)</p>
-  `;
-  btn.disabled = false;
+/* ======================= RESUMO / PREÇO COM DESCONTO ======================= */
+function computeBookingPrice(){
+  if (!selectedService) return null;
+  const sessionNumber = concludedCount + 1;
+  const tier = getDiscountTier(sessionNumber);
+  const original = selectedService.price;
+  const final = tier ? +(original * (1 - tier.percent/100)).toFixed(2) : original;
+  return { sessionNumber, tier, original, final };
 }
 
+function updateSummary(){
+  $("sumService").textContent = selectedService ? selectedService.name : "—";
+  $("sumDate").textContent = selectedDate ? fmtBR(selectedDate) : "—";
+  $("sumTime").textContent = selectedTime || "—";
+
+  const priced = computeBookingPrice();
+  const badge = $("sumDiscountBadge");
+  const struck = $("sumPriceStruck");
+  if (priced){
+    $("sumSessionNum").textContent = priced.sessionNumber + "ª sessão";
+    $("sumTotal").textContent = money(priced.final);
+    if (priced.tier){
+      struck.textContent = money(priced.original);
+      struck.classList.remove("hidden");
+      badge.textContent = `🎉 ${priced.tier.label || (priced.tier.percent + "% de desconto")}`;
+      badge.classList.remove("hidden");
+    }else{
+      struck.classList.add("hidden");
+      badge.classList.add("hidden");
+    }
+  }else{
+    $("sumSessionNum").textContent = "—";
+    $("sumTotal").textContent = "R$ 0";
+    struck.classList.add("hidden");
+    badge.classList.add("hidden");
+  }
+}
+
+/* ======================= CONFIRMAR AGENDAMENTO ======================= */
 $("confirmBookingBtn").addEventListener("click", () => {
-  if (!selectedService || !selectedDate || !selectedTime) return;
+  if (!selectedService){ window.playSound && window.playSound("err"); window.UI.toast("Escolha um serviço primeiro.", "err"); return; }
+  if (!selectedDate){ window.playSound && window.playSound("err"); window.UI.toast("Escolha uma data para a sessão.", "err"); return; }
+  if (!selectedTime){ window.playSound && window.playSound("err"); window.UI.toast("Falta escolher o horário.", "err"); return; }
+
+  const priced = computeBookingPrice();
+  $("cfService").textContent = selectedService.name;
+  $("cfDate").textContent = fmtBR(selectedDate);
+  $("cfTime").textContent = selectedTime;
+  $("cfTotal").textContent = money(priced.final);
   window.playSound && window.playSound("open");
-  const half = selectedService.price / 2;
-  $("confirmModalTitle").textContent = "Revise seu agendamento";
-  $("confirmModalBody").innerHTML = `
-    <div class="summary-line"><span>Paciente</span><b>${escapeHtml(currentProfile.name)}</b></div>
-    <div class="summary-line"><span>Serviço</span><b>${escapeHtml(selectedService.name)}</b></div>
-    <div class="summary-line"><span>Data</span><b>${fmtDatePt(selectedDate)}</b></div>
-    <div class="summary-line"><span>Horário</span><b>${selectedTime}</b></div>
-    <div class="summary-total"><span>Valor total</span><span class="amt">${brl(selectedService.price)}</span></div>
-    <div class="pay-notice">
-      Para confirmar sua vaga é necessário o envio de <b>50% do valor (${brl(half)})</b> referente à consulta/plano contratado.
-      Ao concluir, vamos preparar uma mensagem para você enviar no WhatsApp e combinar o pagamento diretamente.
-    </div>
-    <button class="btn btn-accent btn-block" id="finalConfirmBtn" style="margin-top:18px;">Concluir e abrir WhatsApp</button>
-  `;
-  UI.openModal($("confirmModal"));
-  $("finalConfirmBtn").addEventListener("click", finalizeBooking);
+  window.UI.openModal("confirmModal");
+});
+$("closeConfirmModal").addEventListener("click", () => window.UI.closeModal("confirmModal"));
+
+$("goWhatsBtn").addEventListener("click", async () => {
+  $("goWhatsBtn").disabled = true;
+  try{
+    await finalizeBooking();
+  }catch(err){
+    if (err && err.message === "SLOT_TAKEN"){
+      window.UI.toast("Esse horário acabou de ser reservado por outra pessoa. Escolha outro.", "err");
+      await renderSlots();
+    }else{
+      window.UI.toast("Não foi possível concluir o agendamento. Tente novamente.", "err");
+    }
+  }finally{
+    $("goWhatsBtn").disabled = false;
+  }
 });
 
-$("confirmModalClose").addEventListener("click", () => UI.closeModal($("confirmModal")));
+async function finalizeBooking(){
+  const priced = computeBookingPrice();
+  const availRef = doc(db, "availability", selectedDate);
 
-async function finalizeBooking() {
-  const btn = $("finalConfirmBtn");
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span> Enviando...';
-  try {
-    // transação: garante que o horário não foi tomado por outra pessoa nesse meio tempo
-    await runTransaction(db, async (tx) => {
-      const availRef = doc(db, "availability", selectedDate);
-      const availSnap = await tx.get(availRef);
-      const taken = availSnap.exists() ? (availSnap.data().taken || []) : [];
-      if (taken.includes(selectedTime)) throw new Error("SLOT_TAKEN");
-      tx.set(availRef, { taken: arrayUnion(selectedTime) }, { merge: true });
-    });
+  await runTransaction(db, async (tx) => {
+    const availSnap = await tx.get(availRef);
+    const taken = (availSnap.exists() && Array.isArray(availSnap.data().taken)) ? availSnap.data().taken : [];
+    if (taken.includes(selectedTime)) throw new Error("SLOT_TAKEN");
+    tx.set(availRef, { taken: [...taken, selectedTime] }, { merge:true });
+  });
 
-    const obs = $("bookingObs").value.trim();
-    await addDoc(collection(db, "appointments"), {
-      uid: currentUser.uid,
-      userName: currentProfile.name,
-      userEmail: currentProfile.email,
-      service: selectedService.name,
-      price: selectedService.price,
-      date: selectedDate,
-      time: selectedTime,
-      obs,
-      status: "pendente",
-      createdAt: serverTimestamp(),
-    });
+  const snap = await getDoc(doc(db, "users", currentUser.uid));
+  const udata = snap.exists() ? snap.data() : {};
 
-    const half = selectedService.price / 2;
-    const msg = `Olá! Gostaria de confirmar meu agendamento 🦴\n\n` +
-      `*Serviço:* ${selectedService.name}\n` +
-      `*Data:* ${fmtDatePt(selectedDate)}\n` +
-      `*Horário:* ${selectedTime}\n` +
-      `*Valor total:* ${brl(selectedService.price)}\n` +
-      `*Sinal (50%):* ${brl(half)}\n\n` +
-      `*Paciente:* ${currentProfile.name}\n` +
-      `*E-mail:* ${currentProfile.email}\n` +
-      (obs ? `*Observações:* ${obs}\n\n` : "\n") +
-      `Aguardo as instruções para envio do pagamento. Obrigado!`;
-    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+  const apptRef = await addDoc(collection(db,"appointments"), {
+    uid: currentUser.uid,
+    clientName: udata.name || "",
+    clientEmail: udata.email || currentUser.email,
+    service: selectedService.name,
+    serviceId: selectedService.id,
+    date: selectedDate,
+    time: selectedTime,
+    status: "pendente",
+    price: priced.original,
+    finalPrice: priced.final,
+    discountPercent: priced.tier ? priced.tier.percent : 0,
+    discountLabel: priced.tier ? (priced.tier.label || "") : "",
+    sessionNumber: priced.sessionNumber,
+    createdAt: serverTimestamp()
+  });
 
-    window.playSound && window.playSound("success");
-    $("confirmModalTitle").textContent = "Agendamento registrado! ✅";
-    $("confirmModalBody").innerHTML = `
-      <p>Falta pouco! Toque no botão abaixo para abrir o WhatsApp com a mensagem já pronta e combinar o pagamento do sinal.</p>
-      <a class="btn btn-accent btn-block" href="${waUrl}" target="_blank" rel="noopener">Abrir WhatsApp</a>
-      <button class="btn btn-ghost btn-block" id="closeAfterBooking" style="margin-top:10px;">Fechar</button>
-    `;
-    $("closeAfterBooking").addEventListener("click", () => {
-      UI.closeModal($("confirmModal"));
-      resetBookingSelection();
-    });
+  const buffer = Number(scheduleState.bufferMinutes || 0);
+  let janelaTxt = selectedTime;
+  if (buffer > 0){
+    const [hh,mm] = selectedTime.split(":").map(Number);
+    const end = new Date(2000,0,1,hh,mm + buffer);
+    const endStr = end.toTimeString().slice(0,5);
+    janelaTxt = `entre ${selectedTime} e ${endStr}`;
+  }
 
-    selectedService = null; selectedTime = null;
-  } catch (err) {
-    if (err.message === "SLOT_TAKEN") {
-      UI.toast("Esse horário acabou de ser reservado. Escolha outro.", "err");
-      UI.closeModal($("confirmModal"));
-      renderSlots();
-    } else {
-      UI.toast("Não foi possível concluir o agendamento. Tente novamente.", "err");
-      btn.disabled = false;
-      btn.textContent = "Concluir e abrir WhatsApp";
-    }
+  const sinal = money(+(priced.final/2).toFixed(2));
+  let msg = `Olá! Gostaria de confirmar meu agendamento:\n\n` +
+    `*Serviço:* ${selectedService.name}\n` +
+    `*Data:* ${fmtBR(selectedDate)}\n` +
+    `*Horário:* ${janelaTxt}\n` +
+    `*Sessão:* ${priced.sessionNumber}ª sessão\n`;
+  if (priced.tier){
+    msg += `*Desconto aplicado:* ${priced.tier.label || priced.tier.percent + "%"} 🎉\n` +
+      `*Valor original:* ${money(priced.original)}\n`;
+  }
+  msg += `*Valor total:* ${money(priced.final)}\n` +
+    `*Sinal (50%) a enviar:* ${sinal}\n\n` +
+    `Nome: ${udata.name || ""}`;
+
+  const waUrl = `https://wa.me/5583981370049?text=${encodeURIComponent(msg)}`;
+  window.playSound && window.playSound("success");
+  window.UI.closeModal("confirmModal");
+  window.UI.toast("Agendamento registrado! Abrindo WhatsApp…", "ok");
+  window.open(waUrl, "_blank");
+
+  selectedService = null; selectedDate = null; selectedTime = null;
+  renderServices(); renderClientCalendar(); await renderSlots(); updateSummary(); await loadHistory();
+}
+
+/* ======================= HISTÓRICO DO CLIENTE ======================= */
+async function loadHistory(){
+  if (!currentUser) return;
+  try{
+    const qy = query(collection(db,"appointments"), where("uid","==",currentUser.uid), orderBy("createdAt","desc"));
+    const snap = await getDocs(qy);
+    const list = snap.docs.map(d => d.data());
+    concludedCount = list.filter(a => a.status === "concluida").length;
+    renderHistory(list);
+  }catch(e){
+    renderHistory([]);
   }
 }
 
-function resetBookingSelection() {
-  document.querySelectorAll(".service-card").forEach((c) => c.classList.remove("selected"));
-  $("bookingSectionTitle").classList.add("hidden");
-  $("bookingGrid").classList.add("hidden");
-  $("dateInput").value = "";
-  $("bookingObs").value = "";
-  selectedDate = null; selectedTime = null;
-  renderSlots();
-  updateSummary();
+function renderHistory(list){
+  const wrap = $("historyList");
+  if (!list.length){ wrap.innerHTML = `<p class="muted">Nenhuma consulta no histórico ainda.</p>`; return; }
+  wrap.innerHTML = "";
+  list.forEach(a => {
+    const row = document.createElement("div");
+    row.className = "history-item glass";
+    const label = a.sessionNumber === 1 ? "1ª vez" : `${a.sessionNumber || "?"}ª sessão (manutenção)`;
+    row.innerHTML = `
+      <div class="hi-main">
+        <b>${a.service || ""} — ${label}</b>
+        <span>${fmtBR(a.date)} às ${a.time} · <span class="badge ${a.status}">${STATUS_LABELS[a.status] || a.status}</span></span>
+      </div>
+      <div class="hi-price">${money(a.finalPrice ?? a.price ?? 0)}</div>
+    `;
+    wrap.appendChild(row);
+  });
+}
+
+/* ======================= SOBRE MIM / INSTAGRAM / GALERIA ======================= */
+async function loadPublicConfig(){
+  try{
+    const snap = await getDoc(doc(db,"config","about"));
+    const about = snap.exists() ? snap.data() : {};
+    $("aboutBioText").textContent = about.bio || "Quiropraxista dedicado a cuidar da sua coluna e qualidade de vida.";
+    $("aboutExtraText").textContent = about.bioExtended || "";
+    if (about.instagram){
+      [ "instaBtnAuth","instaBtnDash","instaBtnFooter" ].forEach(id => {
+        const el = $(id);
+        el.href = about.instagram;
+        el.classList.remove("hidden");
+      });
+    }
+  }catch(e){ /* silencioso */ }
+
+  try{
+    const gsnap = await getDoc(doc(db,"config","gallery"));
+    const items = (gsnap.exists() && Array.isArray(gsnap.data().items)) ? gsnap.data().items : [];
+    renderGallery(items);
+  }catch(e){ renderGallery([]); }
+}
+
+$("aboutToggleBtn").addEventListener("click", () => {
+  const extra = $("aboutExtraText");
+  const open = extra.classList.toggle("open");
+  $("aboutToggleBtn").textContent = open ? "Ler menos" : "Ler biografia completa";
+  window.playSound && window.playSound("click");
+});
+
+function renderGallery(items){
+  [ ["galleryGridAuth", items], ["galleryGridDash", items] ].forEach(([id, data]) => {
+    const wrap = $(id);
+    if (!wrap) return;
+    if (!data.length){ wrap.innerHTML = `<div class="gallery-empty glass">Em breve, fotos e depoimentos de atendimentos.</div>`; return; }
+    wrap.innerHTML = "";
+    data.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "glass gallery-card tilt";
+      card.setAttribute("data-tilt","");
+      const media = item.type === "video"
+        ? `<video class="gallery-media" src="${item.url}" controls playsinline></video>`
+        : `<img class="gallery-media" src="${item.url}" alt="${item.title || ''}" loading="lazy">`;
+      card.innerHTML = `
+        <div class="glass-glint"></div>
+        ${media}
+        <div class="gallery-body">
+          ${item.title ? `<h4>${item.title}</h4>` : ""}
+          ${item.testimonialText ? `<p class="gallery-quote">${item.testimonialText}</p>` : ""}
+          ${item.testimonialAuthor ? `<p class="gallery-author">— ${item.testimonialAuthor}</p>` : ""}
+        </div>
+      `;
+      wrap.appendChild(card);
+    });
+    if (window.UI) window.UI.attachTiltAll(".gallery-card.tilt");
+  });
 }
