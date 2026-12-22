@@ -38,9 +38,10 @@ service cloud.firestore {
       allow write: if isSignedIn();
     }
 
-    // Serviços, agenda, promoções, descontos, galeria, sobre-mim — qualquer logado lê, só o admin edita
+    // Serviços, agenda, promoções, descontos — qualquer logado lê, só o admin edita.
+    // Galeria e "sobre mim" são públicos (precisam aparecer pra visitante que ainda nem criou conta).
     match /config/{doc} {
-      allow read:  if isSignedIn();
+      allow read:  if isSignedIn() || doc in ['gallery', 'about'];
       allow write: if isAdmin();
     }
 
