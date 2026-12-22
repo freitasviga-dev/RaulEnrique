@@ -131,6 +131,11 @@ $("registerForm").addEventListener("submit", async (e) => {
 
 $("logoutBtn").addEventListener("click", () => signOut(auth));
 
+/* Galeria/depoimentos e "sobre mim" são públicos — precisam aparecer já na tela de
+   login/cadastro, para quem ainda nem criou conta (ex: visitante vindo do Instagram).
+   Por isso são carregados aqui, fora do login, assim que o site abre. */
+loadPublicConfig();
+
 /* ======================= AUTH STATE ======================= */
 onAuthStateChanged(auth, async (user) => {
   currentUser = user;
@@ -580,9 +585,21 @@ function renderHistory(list){
 }
 
 /* ======================= SOBRE MIM / INSTAGRAM / GALERIA ======================= */
+/* tenta de novo uma vez após uma pequena pausa — ajuda em navegadores/redes mais
+   instáveis (ex: navegador interno do Instagram), onde a 1ª leitura às vezes falha */
+async function withRetry(fn, retries = 2, delayMs = 1400){
+  let lastErr;
+  for (let i = 0; i <= retries; i++){
+    try{ return await fn(); }
+    catch(e){ lastErr = e; if (i < retries) await new Promise(r => setTimeout(r, delayMs)); }
+  }
+  throw lastErr;
+}
+
+let publicConfigLoaded = false;
 async function loadPublicConfig(){
   try{
-    const snap = await getDoc(doc(db,"config","about"));
+    const snap = await withRetry(() => getDoc(doc(db,"config","about")));
     const about = snap.exists() ? snap.data() : {};
     $("aboutBioText").textContent = about.bio || "Quiropraxista dedicado a cuidar da sua coluna e qualidade de vida.";
     $("aboutExtraText").textContent = about.bioExtended || "";
@@ -601,10 +618,13 @@ async function loadPublicConfig(){
   }catch(e){ /* silencioso */ }
 
   try{
-    const gsnap = await getDoc(doc(db,"config","gallery"));
+    const gsnap = await withRetry(() => getDoc(doc(db,"config","gallery")));
     const items = (gsnap.exists() && Array.isArray(gsnap.data().items)) ? gsnap.data().items : [];
     renderGallery(items);
-  }catch(e){ renderGallery([]); }
+    publicConfigLoaded = true;
+  }catch(e){
+    renderGallery([], true);
+  }
 }
 
 $("aboutToggleBtn").addEventListener("click", () => {
@@ -614,18 +634,26 @@ $("aboutToggleBtn").addEventListener("click", () => {
   window.playSound && window.playSound("click");
 });
 
-function renderGallery(items){
+function renderGallery(items, failed){
   [ ["galleryGridAuth", items], ["galleryGridDash", items] ].forEach(([id, data]) => {
     const wrap = $(id);
     if (!wrap) return;
+    if (failed){
+      wrap.innerHTML = `<div class="gallery-empty glass">Não conseguimos carregar as fotos agora. <button type="button" class="link-btn" id="retryGallery_${id}">Tentar de novo</button></div>`;
+      const btn = document.getElementById(`retryGallery_${id}`);
+      if (btn) btn.addEventListener("click", () => loadPublicConfig());
+      return;
+    }
     if (!data.length){ wrap.innerHTML = `<div class="gallery-empty glass">Em breve, fotos e depoimentos de atendimentos.</div>`; return; }
     wrap.innerHTML = "";
     data.forEach(item => {
       const card = document.createElement("div");
       card.className = "glass gallery-card tilt";
       card.setAttribute("data-tilt","");
+      // preload="none": o vídeo só baixa quando a pessoa aperta o play — várias páginas
+      // tentando baixar vídeos inteiros de uma vez trava navegadores mais fracos (ex: Instagram)
       const media = item.type === "video"
-        ? `<video class="gallery-media" src="${item.url}" controls playsinline></video>`
+        ? `<video class="gallery-media" src="${item.url}" controls playsinline preload="none"></video>`
         : `<img class="gallery-media" src="${item.url}" alt="${item.title || ''}" loading="lazy">`;
       card.innerHTML = `
         <div class="glass-glint"></div>
