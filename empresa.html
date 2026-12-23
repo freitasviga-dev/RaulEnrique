@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Empresa — Gestão Financeira</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="theme-color" content="#0b0a09" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app">
+  <div class="loading">Carregando...</div>
+  <div class="content" id="content">
+    <div id="nao-encontrada" class="hidden">
+      <p>Empresa não encontrada.</p>
+      <a href="empresas.html" class="btn btn-secondary">Voltar para empresas</a>
+    </div>
+
+    <div id="empresa-body" class="hidden">
+      <div class="mb-4">
+        <a href="empresas.html" class="text-sm text-muted">← Empresas</a>
+        <h1 class="text-2xl" id="empresa-nome">Empresa</h1>
+      </div>
+
+      <div class="grid grid-4 mb-4">
+        <div class="card"><p class="label">Receitas (recentes)</p><p class="text-lg text-primary" id="emp-receita">R$ 0,00</p></div>
+        <div class="card"><p class="label">Saídas</p><p class="text-lg text-danger" id="emp-saidas">R$ 0,00</p></div>
+        <div class="card"><p class="label">Saldo</p><p class="text-lg" id="emp-saldo">R$ 0,00</p></div>
+        <div class="card">
+          <p class="label">Capital de giro</p>
+          <div class="row">
+            <input id="capital-giro" inputmode="decimal" style="flex:1" />
+            <button id="btn-salvar-capital" class="btn btn-secondary">✓</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <p style="font-weight:500" class="mb-2">Sócios e participação</p>
+        <form id="form-socio" class="row mb-3">
+          <input id="socio-nome" placeholder="Nome do sócio" style="flex:1" />
+          <input id="socio-pct" placeholder="% part." inputmode="decimal" style="max-width:7rem" />
+          <button class="btn btn-primary" type="submit">Adicionar</button>
+        </form>
+        <div id="lista-socios" class="divider-list"></div>
+      </div>
+
+      <div class="card">
+        <p style="font-weight:500" class="mb-2">Lançar serviço, receita, custo ou salário</p>
+        <form id="form-lancamento" class="grid grid-2">
+          <select id="l-tipo">
+            <option value="receita">Receita / serviço</option>
+            <option value="despesa">Despesa / custo</option>
+            <option value="salario">Salário</option>
+            <option value="retirada_socio">Retirada de sócio</option>
+          </select>
+          <input id="l-categoria" placeholder="Categoria (ex: peça, aluguel, fornecedor)" />
+          <input id="l-descricao" placeholder="Descrição (ex: Troca de tela iPhone 12)" style="grid-column:1/-1" />
+          <input id="l-valor" placeholder="Valor" inputmode="decimal" />
+          <label class="text-sm text-muted" style="display:flex;align-items:center;gap:0.5rem">
+            <input type="checkbox" id="l-pessoal" style="width:auto" />
+            Contar também como minha renda pessoal
+          </label>
+          <button class="btn btn-primary" type="submit" style="grid-column:1/-1">Lançar</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="space-between mb-3">
+          <p style="font-weight:500">Diagnóstico da IA</p>
+          <button id="btn-ia" class="btn btn-secondary">Analisar essa empresa</button>
+        </div>
+        <p id="ia-resposta" class="text-sm hidden"></p>
+      </div>
+
+      <p style="font-weight:500" class="mb-2">Últimos lançamentos</p>
+      <div id="lista-lancamentos"></div>
+    </div>
+  </div>
+
+  <script type="module" src="empresa.js"></script>
+</body>
+</html>

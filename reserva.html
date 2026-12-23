@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reserva de emergência — Gestão Financeira</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="theme-color" content="#0b0a09" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app">
+  <div class="loading">Carregando...</div>
+  <div class="content" id="content">
+    <div class="mb-4">
+      <h1 class="text-2xl">Reserva de emergência</h1>
+      <p class="text-muted text-sm">
+        O colchão financeiro pra imprevistos — sem ele, qualquer imprevisto vira dívida nova.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="space-between mb-2">
+        <p style="font-weight:500" id="ef-atual">R$ 0,00</p>
+        <p class="text-muted text-sm" id="ef-meta">meta: R$ 0,00</p>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="ef-barra" style="width:0%"></div></div>
+      <p class="text-sm text-muted mb-0" id="ef-detalhe" style="margin-top:0.5rem"></p>
+    </div>
+
+    <div class="card">
+      <p style="font-weight:500" class="mb-2">Calcular minha meta ideal</p>
+      <p class="text-sm text-muted mb-3">
+        Uma reserva saudável costuma cobrir de 3 a 6 meses de gastos fixos. Informe seus gastos
+        fixos mensais e eu calculo a meta e quanto guardar por mês.
+      </p>
+      <div class="row">
+        <input id="gastos-fixos" placeholder="Gastos fixos mensais" inputmode="decimal" style="flex:1" />
+        <button id="btn-calcular" class="btn btn-primary">Calcular meta</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <p style="font-weight:500" class="mb-2">Depositar ou retirar</p>
+      <form id="form-move" class="row mb-3">
+        <input id="valor-move" placeholder="Valor (negativo para retirada)" inputmode="decimal" style="flex:1" />
+        <button class="btn btn-primary" type="submit">Registrar</button>
+      </form>
+      <div id="lista-moves" class="divider-list"></div>
+    </div>
+  </div>
+
+  <script type="module" src="reserva.js"></script>
+</body>
+</html>

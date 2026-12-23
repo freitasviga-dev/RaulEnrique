@@ -1,269 +1,83 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Raul Enrique Quiropraxia — Agendamento</title>
-<meta name="description" content="Agende sua sessão de quiropraxia com Raul Enrique. Avaliação, ajuste, manutenção e reabilitação.">
-<meta name="theme-color" content="#080b11">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="logo-icon.png">
-<link rel="apple-touch-icon" href="logo-icon.png">
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gestão Financeira</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="theme-color" content="#0b0a09" />
+  <link rel="stylesheet" href="style.css" />
 </head>
-<body>
-
-<div id="toastWrap" class="toast-wrap"></div>
-
-<!-- ======================= AUTH VIEW ======================= -->
-<div id="authView" class="page">
-  <div class="center-screen">
-    <div class="auth-card glass tilt" data-tilt>
-      <div class="glass-glint"></div>
-      <div class="auth-head">
-        <img src="logo.png" alt="Raul Enrique Quiropraxia" class="logo-full lg">
-        <p>Agende sua sessão em poucos minutos</p>
+<body class="ready">
+  <main class="auth-page">
+    <div class="auth-card">
+      <div id="landing" class="card" style="text-align:center">
+        <h1 class="text-2xl mb-2">Gestão Financeira <span class="text-primary">com IA</span></h1>
+        <p class="text-muted text-sm mb-4">
+          Controle suas dívidas, sua reserva de emergência, seus gastos do dia a dia,
+          suas empresas e seus cartões de crédito — tudo em um painel só, com um
+          agente de IA te ajudando a decidir o melhor caminho.
+        </p>
+        <div class="row" style="justify-content:center">
+          <a href="#" id="show-login" class="btn btn-primary">Entrar</a>
+          <a href="cadastro.html" class="btn btn-secondary">Criar conta</a>
+        </div>
       </div>
 
-      <div class="tabs">
-        <div class="tab active" id="tabLogin" data-tab="login">Entrar</div>
-        <div class="tab" id="tabRegister" data-tab="register">Criar conta</div>
-      </div>
-
-      <form id="loginForm">
-        <div class="field">
-          <label for="loginEmail">E-mail</label>
-          <input id="loginEmail" type="email" autocomplete="email" required placeholder="seu@email.com">
+      <form id="login-form" class="card hidden">
+        <h1 class="text-xl mb-3">Entrar</h1>
+        <div class="mb-3">
+          <label class="label">E-mail</label>
+          <input type="email" id="email" required />
         </div>
-        <div class="field">
-          <label for="loginPassword">Senha</label>
-          <div class="pw-wrap"><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="••••••••"></div>
+        <div class="mb-3">
+          <label class="label">Senha</label>
+          <input type="password" id="password" required />
         </div>
-        <p class="error-text" id="loginError"></p>
-        <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn">Entrar</button>
+        <p id="login-error" class="text-danger text-sm hidden"></p>
+        <button class="btn btn-primary" style="width:100%" type="submit">Entrar</button>
+        <p class="text-sm text-muted" style="text-align:center;margin-top:0.75rem">
+          Não tem conta? <a href="cadastro.html" class="text-primary">Criar conta</a>
+        </p>
       </form>
-
-      <form id="registerForm" class="hidden">
-        <div class="field-row">
-          <div class="field">
-            <label for="regName">Nome completo</label>
-            <input id="regName" type="text" required placeholder="Seu nome">
-          </div>
-          <div class="field">
-            <label for="regAge">Idade</label>
-            <input id="regAge" type="number" min="1" max="120" required placeholder="anos">
-          </div>
-        </div>
-        <div class="field-row">
-          <div class="field">
-            <label for="regHeight">Altura</label>
-            <input id="regHeight" type="text" inputmode="decimal" required placeholder="ex: 1,70 ou 170">
-            <p class="hint">Pode escrever em metros (1,70) ou centímetros (170) — tanto faz.</p>
-          </div>
-          <div class="field">
-            <label for="regWeight">Peso (kg)</label>
-            <input id="regWeight" type="number" min="10" max="400" step="0.1" required placeholder="ex: 70">
-          </div>
-        </div>
-        <div class="field">
-          <label for="regEmail">E-mail</label>
-          <input id="regEmail" type="email" autocomplete="email" required placeholder="seu@email.com">
-        </div>
-        <div class="field">
-          <label for="regPassword">Senha</label>
-          <div class="pw-wrap"><input id="regPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="mínimo 6 caracteres"></div>
-        </div>
-        <p class="error-text" id="registerError"></p>
-        <button type="submit" class="btn btn-primary btn-block" id="registerSubmitBtn">Criar minha conta</button>
-      </form>
-
-      <div class="auth-foot" id="authSwitchHint">Ainda não tem conta? <span class="link-btn" id="goRegister">Criar conta</span></div>
-
-      <div class="social-row" style="margin-top:22px;">
-        <a class="btn-google" id="googleReviewAuth" href="https://share.google/83p4Nedt1tdauYiOr" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm5.3 8.6l-6 6-3.6-3.6 1.4-1.4 2.2 2.2 4.6-4.6z"/></svg>
-          Avaliar no Google
-        </a>
-        <a class="btn-instagram hidden" id="instaBtnAuth" href="#" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 3.3.15 4.8 1.7 5 5 .07 1.3.07 1.6.07 4.8s0 3.6-.07 4.8c-.15 3.3-1.7 4.8-5 5-1.3.07-1.6.07-4.9.07s-3.6 0-4.9-.07c-3.3-.15-4.8-1.7-5-5C2 15.6 2 15.3 2 12.1s0-3.6.07-4.9c.15-3.3 1.7-4.8 5-5C8.4 2.2 8.7 2.2 12 2.2zm0 1.8c-3.1 0-3.5 0-4.7.07-2.3.1-3.5 1.3-3.6 3.6C3.6 8.9 3.6 9.3 3.6 12s0 3.1.07 4.3c.1 2.3 1.3 3.5 3.6 3.6 1.2.06 1.6.07 4.7.07s3.5 0 4.7-.07c2.3-.1 3.5-1.3 3.6-3.6.06-1.2.07-1.6.07-4.3s0-3.1-.07-4.3c-.1-2.3-1.3-3.5-3.6-3.6C15.5 4 15.1 4 12 4zm0 3.6a4.4 4.4 0 1 1 0 8.8 4.4 4.4 0 0 1 0-8.8zm0 1.8a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2zm4.6-2.3a1 1 0 1 1 0 2.1 1 1 0 0 1 0-2.1z"/></svg>
-          Instagram
-        </a>
-      </div>
     </div>
-  </div>
+  </main>
 
-  <div class="container" id="galleryAuthWrap" style="padding-bottom:50px;">
-    <div class="section-title"><h2>Atendimentos &amp; depoimentos</h2></div>
-    <div class="gallery-grid" id="galleryGridAuth"></div>
-  </div>
-</div>
+  <script type="module">
+    import "./tilt.js";
+    import { auth } from "./firebase-config.js";
+    import {
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
-<!-- ======================= DASH VIEW ======================= -->
-<div id="dashView" class="page hidden">
-  <div class="container">
-    <div class="topbar">
-      <div class="brand">
-        <div class="logo-badge"><img src="logo-icon.png" alt=""></div>
-        <div class="brand-text"><b>Raul Enrique</b><span>QUIROPRAXIA</span></div>
-      </div>
-      <div class="actions">
-        <a class="btn-instagram hidden" id="instaBtnDash" href="#" target="_blank" rel="noopener">Instagram</a>
-        <a class="btn-google" id="googleReviewDash" href="https://share.google/83p4Nedt1tdauYiOr" target="_blank" rel="noopener">Avaliar no Google</a>
-        <button class="btn btn-ghost btn-sm" id="logoutBtn">Sair</button>
-      </div>
-    </div>
+    onAuthStateChanged(auth, (user) => {
+      if (user) location.href = "dashboard.html";
+    });
 
-    <div class="hero-row">
-      <div>
-        <h1>Olá, <span id="clientFirstName">—</span></h1>
-        <p class="welcome-sub">Escolha um serviço, a data e o horário para agendar sua sessão.</p>
-      </div>
-      <img src="logo.png" alt="" class="logo-full" style="height:60px;">
-    </div>
+    const landing = document.getElementById("landing");
+    const loginForm = document.getElementById("login-form");
+    document.getElementById("show-login").addEventListener("click", (e) => {
+      e.preventDefault();
+      landing.classList.add("hidden");
+      loginForm.classList.remove("hidden");
+    });
 
-    <div class="notice-banner hidden" id="noticeBanner">
-      <div>🔔 <span id="noticeText"></span></div>
-      <button class="close-notice" id="noticeCloseBtn" aria-label="Fechar aviso">&times;</button>
-    </div>
-
-    <div class="glass panel review-strip tilt" data-tilt>
-      <div class="glass-glint"></div>
-      <div><span class="stars">★★★★★</span> <b>Avalie sua experiência</b><p style="margin:2px 0 0;">Sua opinião ajuda outras pessoas a nos encontrar.</p></div>
-      <div class="social-row">
-        <a class="btn-google" href="https://share.google/83p4Nedt1tdauYiOr" target="_blank" rel="noopener">Avaliar no Google</a>
-        <a class="btn-instagram hidden" id="instaBtnFooter" href="#" target="_blank" rel="noopener">Instagram</a>
-      </div>
-    </div>
-
-    <!-- SOBRE MIM -->
-    <div class="glass about-section tilt" id="aboutSection" data-tilt>
-      <div class="glass-glint"></div>
-      <div class="about-head">
-        <img src="logo-icon.png" alt="" class="about-photo hidden" id="aboutPhoto">
-        <h2 style="margin:0;">Sobre mim</h2>
-      </div>
-      <p class="about-bio" id="aboutBioText">Carregando…</p>
-      <div class="about-extra" id="aboutExtraText"></div>
-      <button class="link-btn about-toggle" id="aboutToggleBtn">Ler biografia completa</button>
-    </div>
-
-    <div class="section-title"><h2>Serviços</h2><span id="promoLine"></span></div>
-    <div class="grid-services" id="servicesGrid"></div>
-
-    <div class="section-title"><h2>Agendar sessão</h2></div>
-    <div class="booking-grid">
-      <div class="glass booking-panel tilt" data-tilt>
-        <div class="glass-glint"></div>
-        <h3>1. Escolha a data</h3>
-        <div class="cal-nav">
-          <button type="button" id="cliCalPrev" aria-label="Semana anterior">‹</button>
-          <div class="cal-label" id="cliCalLabel">—</div>
-          <button type="button" id="cliCalNext" aria-label="Próxima semana">›</button>
-        </div>
-        <div class="cal-grid" id="cliCalGrid"></div>
-
-        <h3 style="margin-top:24px;">2. Escolha o horário</h3>
-        <div class="slots" id="slotsWrap"><p class="muted">Selecione uma data primeiro.</p></div>
-      </div>
-
-      <div class="glass booking-panel tilt" data-tilt>
-        <div class="glass-glint"></div>
-        <h3>Resumo do agendamento</h3>
-        <div class="summary-line"><span>Serviço</span><b id="sumService">—</b></div>
-        <div class="summary-line"><span>Data</span><b id="sumDate">—</b></div>
-        <div class="summary-line"><span>Horário</span><b id="sumTime">—</b></div>
-        <div class="summary-line"><span>Sessão nº</span><b id="sumSessionNum">—</b></div>
-        <div class="summary-total">
-          <span>Total</span>
-          <div style="text-align:right;">
-            <span class="price-struck hidden" id="sumPriceStruck"></span>
-            <span class="amt" id="sumTotal">R$ 0</span>
-          </div>
-        </div>
-        <div id="sumDiscountBadge" class="hidden"></div>
-        <button class="btn btn-accent btn-block" id="confirmBookingBtn" style="margin-top:20px;">Confirmar agendamento</button>
-      </div>
-    </div>
-
-    <div class="section-title">
-      <h2>Seu histórico de consultas</h2>
-      <button class="link-btn" id="editQuestBtn">Editar minhas respostas da anamnese</button>
-    </div>
-    <div class="glass panel tilt" data-tilt>
-      <div class="glass-glint"></div>
-      <div class="history-list" id="historyList"><p class="muted">Nenhuma consulta no histórico ainda.</p></div>
-    </div>
-
-    <div class="section-title" id="galleryDashWrap"><h2>Atendimentos &amp; depoimentos</h2></div>
-    <div class="gallery-grid" id="galleryGridDash" style="margin-bottom:40px;"></div>
-  </div>
-
-  <footer class="site-foot">Raul Enrique Quiropraxia — cuidando da sua coluna com técnica e atenção.</footer>
-</div>
-
-<!-- ======================= MODAL: QUESTIONÁRIO ======================= -->
-<div class="modal-backdrop" id="questModal">
-  <div class="modal glass tilt" data-tilt>
-    <div class="glass-glint"></div>
-    <div class="modal-head">
-      <div>
-        <h2>Antes de começar</h2>
-        <p style="margin:0;">Essas informações nos ajudam a te atender melhor. É só uma vez.</p>
-      </div>
-    </div>
-    <div class="q-progress"><span class="done"></span><span></span><span></span><span></span><span></span></div>
-    <form id="questForm">
-      <div class="field">
-        <label>1. Qual o motivo do seu agendamento?</label>
-        <textarea id="q1" required placeholder="Ex: dor nas costas após esforço físico..."></textarea>
-      </div>
-      <div class="field">
-        <label>2. Onde você sente as dores principais? <span class="hint" style="display:inline;">(pode marcar mais de uma)</span></label>
-        <div class="choice-group" id="q2Group"></div>
-        <p class="error-text" id="q2Error"></p>
-      </div>
-      <div class="field">
-        <label>3. Intensidade da dor (0 = sem dor, 10 = insuportável)</label>
-        <input id="q3" type="range" min="0" max="10" value="5">
-        <p class="hint">Selecionado: <b id="q3Val">5</b></p>
-      </div>
-      <div class="field">
-        <label>4. Qual sua maior dificuldade para se movimentar? <span class="hint" style="display:inline;">(pode marcar mais de uma)</span></label>
-        <div class="choice-group" id="q4Group"></div>
-        <p class="error-text" id="q4Error"></p>
-      </div>
-      <div class="field">
-        <label>5. Deixe aqui qualquer observação que queira compartilhar</label>
-        <textarea id="q5" placeholder="Fique à vontade para contar o que achar importante (opcional)"></textarea>
-      </div>
-      <button type="submit" class="btn btn-primary btn-block" id="questSubmitBtn">Enviar e continuar</button>
-    </form>
-  </div>
-</div>
-
-<!-- ======================= MODAL: CONFIRMAÇÃO ======================= -->
-<div class="modal-backdrop" id="confirmModal">
-  <div class="modal glass tilt" data-tilt>
-    <div class="glass-glint"></div>
-    <div class="modal-head">
-      <h2>Confirme seu agendamento</h2>
-      <button class="modal-close" id="closeConfirmModal">&times;</button>
-    </div>
-    <div class="summary-line"><span>Serviço</span><b id="cfService">—</b></div>
-    <div class="summary-line"><span>Data</span><b id="cfDate">—</b></div>
-    <div class="summary-line"><span>Horário</span><b id="cfTime">—</b></div>
-    <div class="summary-total"><span>Total</span><span class="amt" id="cfTotal">R$ 0</span></div>
-    <div class="pay-notice">
-      <b>Para confirmar sua vaga</b> é necessário o envio de <b>50% do valor</b> da consulta/plano contratado. Ao continuar, vamos abrir o WhatsApp com uma mensagem pronta para você finalizar o combinado diretamente comigo.
-    </div>
-    <button class="btn btn-accent btn-block" id="goWhatsBtn" style="margin-top:18px;">Continuar no WhatsApp</button>
-  </div>
-</div>
-
-<script type="module" src="firebase-config.js"></script>
-<script src="sound.js"></script>
-<script src="ui.js"></script>
-<script type="module" src="app.js"></script>
-<script>if ("serviceWorker" in navigator){ window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); }); }</script>
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const errorEl = document.getElementById("login-error");
+      errorEl.classList.add("hidden");
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        location.href = "dashboard.html";
+      } catch (err) {
+        errorEl.textContent = "E-mail ou senha inválidos.";
+        errorEl.classList.remove("hidden");
+      }
+    });
+  </script>
 </body>
 </html>

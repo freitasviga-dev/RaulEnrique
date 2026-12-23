@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dívidas — Gestão Financeira</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="theme-color" content="#0b0a09" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app">
+  <div class="loading">Carregando...</div>
+  <div class="content" id="content">
+    <div class="space-between mb-4">
+      <div>
+        <h1 class="text-2xl">Dívidas</h1>
+        <p class="text-muted text-sm">Fixas e variáveis, tudo num lugar só.</p>
+      </div>
+      <button id="btn-nova" class="btn btn-primary">+ Nova dívida</button>
+    </div>
+
+    <div class="grid grid-3 mb-4">
+      <div class="card"><p class="label">Total em aberto</p><p class="text-lg" id="total-aberto">R$ 0,00</p></div>
+      <div class="card"><p class="label">Comprometido por mês</p><p class="text-lg" id="total-mensal">R$ 0,00</p></div>
+      <div class="card"><p class="label">Dívidas ativas</p><p class="text-lg" id="total-ativas">0</p></div>
+    </div>
+
+    <form id="form-divida" class="card hidden">
+      <div class="grid grid-2 mb-3">
+        <div>
+          <label class="label">Nome</label>
+          <input id="d-name" required placeholder="Ex: Cartão Nubank, Financiamento do carro" />
+        </div>
+        <div>
+          <label class="label">Tipo</label>
+          <select id="d-type">
+            <option value="fixa">Fixa (valor igual todo mês)</option>
+            <option value="variavel">Variável (muda de valor)</option>
+          </select>
+        </div>
+        <div>
+          <label class="label">Valor total da dívida</label>
+          <input id="d-total" inputmode="decimal" />
+        </div>
+        <div>
+          <label class="label">Valor que falta pagar</label>
+          <input id="d-remaining" inputmode="decimal" />
+        </div>
+        <div>
+          <label class="label">Valor da parcela/mês</label>
+          <input id="d-installment" inputmode="decimal" />
+        </div>
+        <div>
+          <label class="label">Nº de parcelas</label>
+          <input id="d-installments-total" inputmode="numeric" />
+        </div>
+        <div>
+          <label class="label">Dia de vencimento</label>
+          <input id="d-due" inputmode="numeric" placeholder="Ex: 10" />
+        </div>
+        <div>
+          <label class="label">Juros ao mês (%) - opcional</label>
+          <input id="d-interest" inputmode="decimal" />
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn btn-primary" type="submit">Salvar dívida</button>
+        <button class="btn btn-secondary" type="button" id="btn-cancelar">Cancelar</button>
+      </div>
+    </form>
+
+    <div class="card">
+      <div class="space-between mb-3">
+        <p style="font-weight:500">Sugestão da IA</p>
+        <button id="btn-ia" class="btn btn-secondary">Pedir estratégia de pagamento</button>
+      </div>
+      <p id="ia-resposta" class="text-sm text-muted">
+        Clique no botão para a IA sugerir a melhor ordem de pagamento com base nas suas dívidas.
+      </p>
+    </div>
+
+    <div id="lista-dividas"></div>
+  </div>
+
+  <script type="module" src="dividas.js"></script>
+</body>
+</html>
