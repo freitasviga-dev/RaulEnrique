@@ -1,15 +1,33 @@
 {
-  "name": "Painel Admin — Raul Enrique Quiropraxia",
-  "short_name": "Admin R.E.",
-  "description": "Painel administrativo de agendamentos, clientes e financeiro.",
-  "start_url": "./admin.html",
-  "scope": "./",
+  "id": "./admin.html",
+  "name": "Painel · Raul Enrique",
+  "short_name": "Painel Raul",
+  "description": "Painel de gestão do consultório: agenda, pacientes, financeiro e site.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./admin.html?origem=app",
+  "scope": "./admin.html",
   "display": "standalone",
-  "background_color": "#080b11",
-  "theme_color": "#080b11",
-  "orientation": "portrait-primary",
+  "orientation": "any",
+  "background_color": "#06090f",
+  "theme_color": "#06090f",
+  "categories": [
+    "business",
+    "productivity",
+    "medical"
+  ],
   "icons": [
-    { "src": "logo-icon.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "logo-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "icon-admin-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-admin-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }

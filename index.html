@@ -1,269 +1,417 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Raul Enrique Quiropraxia — Agendamento</title>
-<meta name="description" content="Agende sua sessão de quiropraxia com Raul Enrique. Avaliação, ajuste, manutenção e reabilitação.">
-<meta name="theme-color" content="#080b11">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="logo-icon.png">
-<link rel="apple-touch-icon" href="logo-icon.png">
-<link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: data: https:; font-src 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="app-version" content="261223.8f40b6">
+<title>Raul Enrique · Quiropraxista — Agende sua consulta online</title>
+<meta name="description" content="Agende online sua consulta de quiropraxia com Raul Enrique. Escolha o serviço, o dia e o horário em poucos toques e confirme pelo WhatsApp.">
+<meta name="theme-color" content="#06090f">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://freitasviga-dev.github.io/RaulEnrique/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Raul Enrique · Quiropraxista">
+<meta property="og:title" content="Raul Enrique · Quiropraxista — Agende sua consulta online">
+<meta property="og:description" content="Escolha o serviço, o dia e o horário em poucos toques. Confirmação pelo WhatsApp.">
+<meta property="og:url" content="https://freitasviga-dev.github.io/RaulEnrique/">
+<meta property="og:image" content="https://freitasviga-dev.github.io/RaulEnrique/og-image.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://freitasviga-dev.github.io/RaulEnrique/og-image.jpg">
+<link rel="manifest" href="manifest.json?v=261223.8f40b6">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="font-instrument-serif-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="font-instrument-sans-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="img-hero-coluna.webp" as="image" fetchpriority="high">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js" crossorigin>
+<link rel="stylesheet" href="style.css?v=261223.8f40b6">
+<script src="boot.js?v=261223.8f40b6"></script>
+<script src="site-config.js?v=261223.8f40b6"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HealthAndBeautyBusiness","name":"Raul Enrique · Quiropraxista","url":"https://freitasviga-dev.github.io/RaulEnrique/","image":"https://freitasviga-dev.github.io/RaulEnrique/og-image.jpg","telephone":"+5583981370049","description":"Consultas de quiropraxia com agendamento online."}</script>
 </head>
 <body>
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-chev-u" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+<symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/></symbol>
+<symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6M14 11v6"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M1 1l22 22"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></symbol>
+<symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+<symbol id="i-diamond" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M8 9l4 12 4-12-4-6z"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-15-6.7L3 8M3 3v5h5M3 12a9 9 0 0 0 15 6.7L21 16M21 21v-5h-5"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+<symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+<symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM23 9l-6 6M17 9l6 6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7h-6v7H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M2 10h20M16 15h2"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><path d="M7 7h.01"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+<symbol id="i-pulse" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+<symbol id="i-spine" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="3.2" rx="1.2"/><rect x="8.5" y="6.8" width="7" height="3.4" rx="1.2"/><rect x="8" y="11.8" width="8" height="3.6" rx="1.2"/><rect x="7.5" y="17" width="9" height="3.8" rx="1.3"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M22 3H2l8 9.5V19l4 2v-8.5z"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/><circle cx="5" cy="12" r="1.3" fill="currentColor"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M16 7l3 3M14 9l2 2"/></symbol>
+<symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 18h.01"/></symbol>
+<symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M3 21l1.65-4.9A8.9 8.9 0 1 1 8 19.4z"/><path d="M9 8.6c0 3.3 2.9 6.2 6.2 6.2l1.5-1.3-2.2-1.3-.9.8c-.9-.4-1.9-1.4-2.3-2.3l.8-.9L10.8 7.6z"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="m1 6 7-3 8 3 7-3v15l-7 3-8-3-7 3zM8 3v15M16 6v15"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+<symbol id="i-check-c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></symbol>
+<symbol id="i-x-c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 1 4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+<symbol id="i-wa-solid" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.38A9.9 9.9 0 1 0 12.04 2zm5.82 14.1c-.25.7-1.45 1.34-2 1.4-.52.06-1.17.09-1.9-.12-.44-.14-1-.32-1.72-.63-3.03-1.3-5-4.35-5.15-4.55-.15-.2-1.23-1.63-1.23-3.1 0-1.48.77-2.2 1.05-2.5.27-.3.6-.37.8-.37h.57c.18 0 .43-.07.67.52.25.6.85 2.07.93 2.22.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.05 1.13 1 2.08 1.31 2.38 1.46.3.15.47.12.65-.07.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.72.82 2.02.97.3.15.5.22.57.35.07.12.07.72-.18 1.42z"/></symbol>
+</svg>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
 
-<div id="toastWrap" class="toast-wrap"></div>
+<header class="topbar" id="topbar">
+  <div class="topbar__in">
+    <a class="brand" href="#top" aria-label="Raul Enrique, Quiropraxista — início">
+      <img src="img-emblema-sm.webp" alt="" width="22" height="36">
+      <span class="brand__t"><b>Raul Enrique</b><small>Quiropraxista</small></span>
+    </a>
+    <nav class="topnav" id="topnav" aria-label="Seções do site">
+      <a href="#servicos">Serviços</a><a href="#agendar">Agendar</a><a href="#sobre">Sobre</a><a href="#galeria">Atendimentos</a><a href="#duvidas">Dúvidas</a><a href="#contato">Contato</a>
+    </nav>
+    <div class="topbar__act">
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="Desligar sons" aria-pressed="true" data-nosound></button>
+      <button class="btn btn--ghost btn--sm" id="loginBtn" type="button">Entrar</button>
+      <button class="userchip" id="userChip" type="button" hidden aria-haspopup="dialog"><span class="userchip__av" id="userAv">R</span><span id="userName">Conta</span></button>
+    </div>
+  </div>
+</header>
 
-<!-- ======================= AUTH VIEW ======================= -->
-<div id="authView" class="page">
-  <div class="center-screen">
-    <div class="auth-card glass tilt" data-tilt>
-      <div class="glass-glint"></div>
-      <div class="auth-head">
-        <img src="logo.png" alt="Raul Enrique Quiropraxia" class="logo-full lg">
-        <p>Agende sua sessão em poucos minutos</p>
+<nav class="rail" id="rail" aria-label="Navegação lateral" hidden></nav>
+
+<main id="main">
+
+  <!-- ============ ÁREA DO PACIENTE (só aparece logado) ============ -->
+  <section class="appzone" id="appZone" hidden aria-label="Área do paciente">
+    <div class="container">
+      <div class="notice reveal" id="notice" hidden role="status"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg><p id="noticeTxt"></p><button type="button" id="noticeX" aria-label="Fechar aviso"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div class="notice reveal" id="adminBar" hidden><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg><p>Você está conectado como <b>administrador</b>. Para atender pacientes, use o painel.</p><a class="btn btn--ice btn--sm" href="admin.html">Abrir painel</a></div>
+      <div class="hello reveal"><span class="eyebrow">Área do paciente</span><h1 class="display chrome">Olá, <em id="helloName">paciente</em></h1></div>
+      <div class="plate plate--ice next tilt reveal" id="nextCard"></div>
+      <div class="qa reveal" id="qa"></div>
+    </div>
+  </section>
+
+  <!-- ============ HERO (visitante) ============ -->
+  <section class="hero" id="top" aria-labelledby="h1">
+    <div class="container hero__grid">
+      <div class="hero__art" aria-hidden="true">
+        <div class="emb" id="emb"><div class="emb__stage" id="embStage">
+          <div class="emb__aura"></div>
+          <div class="emb__float">
+            <div class="emb__l emb__l--c"><img src="img-hero-coluna.webp" alt="" width="613" height="984" fetchpriority="high" decoding="async"><span class="glint"></span></div>
+            <div class="emb__l emb__l--e"><img src="img-hero-mao-esq.webp" alt="" width="613" height="984" decoding="async"><span class="glint"></span></div>
+            <div class="emb__l emb__l--d"><img src="img-hero-mao-dir.webp" alt="" width="613" height="984" decoding="async"><span class="glint"></span></div>
+            <i class="spark" style="--x:60%;--y:21%;--s:20px;--dl:.3s"></i><i class="spark" style="--x:49%;--y:42%;--s:15px;--dl:1.6s"></i><i class="spark" style="--x:57%;--y:58%;--s:18px;--dl:2.7s"></i>
+            <i class="spark" style="--x:13%;--y:35%;--s:22px;--dl:1s"></i><i class="spark" style="--x:88%;--y:36%;--s:16px;--dl:3.3s"></i><i class="spark" style="--x:46%;--y:79%;--s:14px;--dl:2.1s"></i>
+          </div>
+        </div></div>
       </div>
-
-      <div class="tabs">
-        <div class="tab active" id="tabLogin" data-tab="login">Entrar</div>
-        <div class="tab" id="tabRegister" data-tab="register">Criar conta</div>
+      <div class="hero__copy">
+        <span class="eyebrow">Agendamento online</span>
+        <h1 class="display" id="h1"><span class="l chrome">Sua coluna,</span><span class="l chrome">em <em>boas mãos.</em></span></h1>
+        <p class="hero__sub">Consulta de quiropraxia com o Raul Enrique. Escolha o serviço, o dia e o horário em poucos toques e confirme tudo pelo WhatsApp.</p>
+        <div class="offer" id="heroOffer" hidden></div>
+        <div class="hero__cta">
+          <a class="btn btn--primary btn--lg" href="#agendar" id="heroBook">Agendar minha consulta <svg class="ico" aria-hidden="true"><use href="#i-arrow-r"/></svg></a>
+          <a class="btn btn--ghost btn--lg" href="#servicos">Ver serviços</a>
+        </div>
+        <div class="hero__live" id="heroLive" hidden><i></i><span id="heroLiveTxt"></span></div>
       </div>
+    </div>
+  </section>
 
-      <form id="loginForm">
-        <div class="field">
-          <label for="loginEmail">E-mail</label>
-          <input id="loginEmail" type="email" autocomplete="email" required placeholder="seu@email.com">
+  <!-- ============ COMO FUNCIONA ============ -->
+  <section class="sec" id="como-funciona" aria-labelledby="hComo">
+    <div class="container">
+      <div class="sec__head reveal"><span class="eyebrow">Passo a passo</span><h2 class="display chrome" id="hComo">Do primeiro toque à <em>consulta</em>.</h2><p class="lede">Sem filas de mensagem e sem esperar resposta para saber se há vaga: os horários livres aparecem aqui, em tempo real.</p></div>
+      <ol class="steps">
+        <li class="step plate tilt reveal" style="--d:0"><span class="step__n">1</span><h3>Escolha o serviço</h3><p>Veja os valores e selecione o atendimento ideal para você.</p></li>
+        <li class="step plate tilt reveal" style="--d:1"><span class="step__n">2</span><h3>Reserve data e horário</h3><p>Toque em um dia disponível e escolha o melhor horário.</p></li>
+        <li class="step plate tilt reveal" style="--d:2"><span class="step__n">3</span><h3>Confirme no WhatsApp</h3><p id="stepWa">Envie a mensagem pronta e combine o sinal para garantir sua vaga.</p></li>
+        <li class="step plate tilt reveal" style="--d:3"><span class="step__n">4</span><h3>Acompanhe tudo</h3><p>Consultas, histórico e sua evolução ficam salvos na sua conta.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ SERVIÇOS ============ -->
+  <section class="sec" id="servicos" aria-labelledby="hSvc">
+    <div class="container">
+      <div class="sec__head reveal"><span class="eyebrow">Atendimentos</span><h2 class="display chrome" id="hSvc">Escolha o cuidado <em>certo</em> para você.</h2></div>
+      <div class="promo reveal" id="promoLine" hidden></div>
+      <div class="svc-grid" id="svcGrid"><div class="svc-skel skel"></div><div class="svc-skel skel"></div><div class="svc-skel skel"></div></div>
+    </div>
+  </section>
+
+  <!-- ============ AGENDAR ============ -->
+  <section class="sec" id="agendar" aria-labelledby="hBk">
+    <div class="container">
+      <div class="sec__head reveal"><span class="eyebrow">Reserva</span><h2 class="display chrome" id="hBk">Agende em <em>3 toques</em>.</h2><p class="lede">Você só cria a conta na hora de confirmar — pode explorar horários e valores antes.</p></div>
+      <div class="bk">
+        <div class="plate bk__main reveal">
+          <div class="bk__step" id="stepSvc"><div class="bk__h"><i>1</i><h3>Serviço</h3></div><div class="opts" id="bkSvc" role="radiogroup" aria-label="Serviço"></div></div>
+          <div class="bk__step" id="stepDate"><div class="bk__h"><i>2</i><h3>Data</h3></div><div id="nextFreeWrap"></div><div class="cal" id="cal"></div></div>
+          <div class="bk__step" id="stepTime"><div class="bk__h"><i>3</i><h3>Horário</h3><span class="live" id="liveTag" hidden><i></i>ao vivo</span></div><div id="bkSlots" aria-live="polite"></div></div>
         </div>
-        <div class="field">
-          <label for="loginPassword">Senha</label>
-          <div class="pw-wrap"><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="••••••••"></div>
+        <aside class="plate plate--ice bk__side tilt reveal" id="bkSide" aria-label="Resumo do agendamento"></aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MINHA JORNADA (logado) ============ -->
+  <section class="sec" id="jornada" hidden aria-labelledby="hJor">
+    <div class="container">
+      <div class="sec__head reveal"><span class="eyebrow">Seu acompanhamento</span><h2 class="display chrome" id="hJor">Sua <em>jornada</em>.</h2></div>
+      <div class="journey">
+        <div class="plate reveal"><h3 class="display" style="font-size:30px;margin-bottom:16px">Histórico de consultas</h3><div class="hist" id="hist"></div></div>
+        <div class="plate plate--ice evo reveal" id="evo"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SOBRE ============ -->
+  <section class="sec" id="sobre" aria-labelledby="hSobre">
+    <div class="container about">
+      <div class="about__ph tilt reveal" id="aboutPh"><img src="img-emblema.webp" alt="" width="200" height="320"></div>
+      <div class="about__txt reveal">
+        <span class="eyebrow">Quem cuida de você</span>
+        <h2 class="display chrome" id="hSobre">Raul <em>Enrique</em></h2>
+        <p class="about__bio" id="aboutBio"></p>
+        <div class="about__more" id="aboutMore"><div id="aboutExtra"></div></div>
+        <div><button class="btn btn--ghost btn--sm" type="button" id="aboutBtn" hidden>Ler biografia completa</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GALERIA ============ -->
+  <section class="sec" id="galeria" aria-labelledby="hGal">
+    <div class="container">
+      <div class="sec__head reveal"><span class="eyebrow">Atendimentos &amp; depoimentos</span><h2 class="display chrome" id="hGal">Quem já <em>passou</em> por aqui.</h2></div>
+      <div class="gal" id="gal"></div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="sec" id="duvidas" aria-labelledby="hFaq">
+    <div class="container">
+      <div class="sec__head center reveal"><span class="eyebrow">Dúvidas frequentes</span><h2 class="display chrome" id="hFaq">Tudo o que você <em>quer saber</em>.</h2></div>
+      <div class="faq" id="faq"></div>
+    </div>
+  </section>
+
+  <!-- ============ CONTATO ============ -->
+  <section class="sec" id="contato" aria-labelledby="hCon">
+    <div class="container">
+      <div class="sec__head reveal"><span class="eyebrow">Contato</span><h2 class="display chrome" id="hCon">Fale com o <em>Raul</em>.</h2></div>
+      <div class="contact">
+        <div class="plate reveal" style="display:grid;gap:12px;align-content:start" id="contactTiles"></div>
+        <div class="plate plate--flat reveal info" id="contactInfo"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="container foot__g">
+    <div style="display:grid;gap:22px">
+      <img class="logo" src="img-logo.webp" alt="Raul Enrique Quiropraxista" width="320" height="134" loading="lazy">
+      <nav aria-label="Rodapé"><a href="#servicos">Serviços</a><a href="#agendar">Agendar</a><a href="#duvidas">Dúvidas</a><a href="privacidade.html">Privacidade e termos</a><button type="button" id="installBtn" hidden>Instalar app</button></nav>
+    </div>
+    <small>© <span id="year"></span> Raul Enrique · Quiropraxista. O conteúdo deste site tem caráter informativo e não substitui uma avaliação profissional individual. Seus dados são tratados conforme a <a href="privacidade.html">Política de Privacidade</a> (LGPD).</small>
+  </div>
+</footer>
+
+<!-- barra inferior (celular) -->
+<div class="dock" id="dock" aria-live="polite"><div class="dock__in" id="dockIn"></div></div>
+
+<!-- ============ FOLHAS (modais) ============ -->
+<div class="sheet" id="authSheet" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-hidden="true">
+  <div class="sheet__bg"></div>
+  <div class="sheet__panel">
+    <div class="sheet__grab"></div>
+    <div class="sheet__head"><div><h2 id="authTitle">Entrar</h2><p id="authSub">Acesse sua conta para agendar e acompanhar suas consultas.</p></div><button class="sheet__x" type="button" data-close aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="sheet__body">
+      <div class="form">
+        <div class="authnote" id="authNote" hidden><svg class="ico" aria-hidden="true"><use href="#i-sparkle"/></svg><span id="authNoteTxt"></span></div>
+        <div class="seg" role="tablist" id="authTabs"><button type="button" role="tab" id="tabLogin" aria-selected="true" data-nosound>Entrar</button><button type="button" role="tab" id="tabReg" aria-selected="false" data-nosound>Criar conta</button></div>
+
+        <form class="form" id="loginForm" novalidate>
+          <div class="field"><label for="liEmail">E-mail</label><input id="liEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="seu@email.com" required></div>
+          <div class="field"><label for="liPass">Senha</label><div class="pw"><input id="liPass" type="password" autocomplete="current-password" placeholder="Sua senha" required></div></div>
+          <p class="err" id="liErr" role="alert"></p>
+          <button class="btn btn--primary btn--block btn--lg" type="submit" id="liBtn">Entrar</button>
+          <button class="btn btn--text" type="button" id="goReset" style="justify-self:center">Esqueci minha senha</button>
+        </form>
+
+        <form class="form" id="regForm" novalidate hidden>
+          <div class="field"><label for="rgName">Nome completo</label><input id="rgName" type="text" autocomplete="name" autocapitalize="words" placeholder="Seu nome" required></div>
+          <div class="field"><label for="rgPhone">WhatsApp (com DDD)</label><input id="rgPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(83) 90000-0000" required><p class="hint">Usado só para confirmar e lembrar das suas consultas.</p></div>
+          <div class="row3">
+            <div class="field"><label for="rgAge">Idade</label><input id="rgAge" type="number" inputmode="numeric" min="1" max="120" placeholder="anos" required></div>
+            <div class="field"><label for="rgHeight">Altura</label><input id="rgHeight" type="text" inputmode="decimal" placeholder="1,70" required></div>
+            <div class="field"><label for="rgWeight">Peso (kg)</label><input id="rgWeight" type="number" inputmode="decimal" min="10" max="400" step="0.1" placeholder="70" required></div>
+          </div>
+          <p class="hint" style="margin-top:-6px">Altura pode ser em metros (1,70) ou centímetros (170).</p>
+          <div class="field"><label for="rgEmail">E-mail</label><input id="rgEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="seu@email.com" required></div>
+          <div class="field"><label for="rgPass">Crie uma senha</label><div class="pw"><input id="rgPass" type="password" autocomplete="new-password" minlength="6" placeholder="Mínimo de 6 caracteres" required></div><div class="meter" id="rgMeter" data-s="0"><i></i><i></i><i></i><i></i></div></div>
+          <label class="check"><input type="checkbox" id="rgConsent"><span>Li e concordo com a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> e autorizo o uso dos meus dados, inclusive de saúde, para meu atendimento.</span></label>
+          <p class="err" id="rgErr" role="alert"></p>
+          <button class="btn btn--primary btn--block btn--lg" type="submit" id="rgBtn">Criar minha conta</button>
+        </form>
+
+        <form class="form" id="resetForm" novalidate hidden>
+          <div class="field"><label for="rsEmail">E-mail da sua conta</label><input id="rsEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="seu@email.com" required></div>
+          <p class="err" id="rsErr" role="alert"></p>
+          <p class="hint" id="rsOk" hidden></p>
+          <button class="btn btn--primary btn--block btn--lg" type="submit" id="rsBtn">Enviar link de recuperação</button>
+          <button class="btn btn--text" type="button" id="backLogin" style="justify-self:center">Voltar para entrar</button>
+        </form>
+
+        <p class="trust"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg><span>Seus dados ficam protegidos: só você e o profissional responsável têm acesso ao seu cadastro e à sua ficha.</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="wizSheet" role="dialog" aria-modal="true" aria-labelledby="wizTitle" aria-hidden="true" data-persist="1">
+  <div class="sheet__bg"></div>
+  <div class="sheet__panel">
+    <div class="sheet__grab"></div>
+    <div class="sheet__head"><div><h2 id="wizTitle">Sua anamnese</h2><p id="wizSub">São 3 passos rápidos e você só faz uma vez. Só você e o Raul veem estas respostas.</p></div><button class="sheet__x" type="button" id="wizX" hidden aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="sheet__body">
+      <div class="wiz__bar" id="wizBar" aria-hidden="true"><i></i><i></i><i></i></div>
+      <form id="wizForm" novalidate>
+        <div class="wiz__step on" data-step="0">
+          <h3 class="wiz__q">O que traz você até aqui?</h3>
+          <div class="field"><label for="q1">Motivo da consulta</label><textarea id="q1" placeholder="Ex.: dor nas costas depois de esforço, desconforto ao trabalhar sentado..." maxlength="600"></textarea><p class="err" id="e1" role="alert"></p></div>
+          <div class="field"><span class="label">Há quanto tempo você sente isso?</span><div class="chips" id="qDur" role="group" aria-label="Há quanto tempo"></div></div>
         </div>
-        <p class="error-text" id="loginError"></p>
-        <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn">Entrar</button>
+        <div class="wiz__step" data-step="1">
+          <h3 class="wiz__q">Onde você sente dor?</h3>
+          <div class="wiz__loc"><div class="bm" id="bm"></div><div class="chips chips--col" id="qLoc" role="group" aria-label="Locais de dor"></div></div>
+          <p class="bm__hint">Toque no corpo ou nas opções ao lado — pode marcar mais de um local.</p>
+          <p class="err" id="e2" role="alert"></p>
+        </div>
+        <div class="wiz__step" data-step="2">
+          <h3 class="wiz__q">Como está a intensidade?</h3>
+          <div class="pain"><svg class="pain__face" id="painFace" viewBox="0 0 100 100" aria-hidden="true"></svg><div class="pain__val num" id="painVal">5</div><div class="pain__lbl" id="painLbl"></div>
+            <input class="rng" id="q3" type="range" min="0" max="10" step="1" value="5" aria-label="Intensidade da dor de 0 a 10"><div class="rng__s"><span>0 · sem dor</span><span>10 · insuportável</span></div></div>
+          <div class="field"><span class="label">Sua maior dificuldade para se movimentar</span><div class="chips" id="qDif" role="group" aria-label="Dificuldades"></div><p class="err" id="e4" role="alert"></p></div>
+          <div class="field"><span class="label">Algo que o Raul precisa saber? <span class="optl">(opcional)</span></span><div class="chips" id="qFlag" role="group" aria-label="Condições de saúde"></div></div>
+          <div class="field"><label for="q5">Observações <span class="optl">(opcional)</span></label><textarea id="q5" placeholder="Fique à vontade para contar o que achar importante" maxlength="800"></textarea></div>
+        </div>
       </form>
+    </div>
+    <div class="sheet__foot"><div class="wiz__nav"><button class="btn btn--ghost" type="button" id="wizBack">Voltar</button><button class="btn btn--primary" type="button" id="wizNext">Continuar</button></div><button class="btn btn--text" type="button" id="wizOut" style="justify-self:center">Sair da conta</button></div>
+  </div>
+</div>
 
-      <form id="registerForm" class="hidden">
-        <div class="field-row">
-          <div class="field">
-            <label for="regName">Nome completo</label>
-            <input id="regName" type="text" required placeholder="Seu nome">
-          </div>
-          <div class="field">
-            <label for="regAge">Idade</label>
-            <input id="regAge" type="number" min="1" max="120" required placeholder="anos">
-          </div>
+<div class="sheet" id="cfSheet" role="dialog" aria-modal="true" aria-labelledby="cfTitle" aria-hidden="true">
+  <div class="sheet__bg"></div>
+  <div class="sheet__panel">
+    <div class="sheet__grab"></div>
+    <div class="sheet__head"><div><h2 id="cfTitle">Confirme seu agendamento</h2><p>Confira os detalhes antes de reservar.</p></div><button class="sheet__x" type="button" data-close aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="sheet__body" id="cfBody"></div>
+    <div class="sheet__foot"><p class="err" id="cfErr" role="alert"></p><button class="btn btn--primary btn--block btn--lg" type="button" id="cfGo">Reservar meu horário</button></div>
+  </div>
+</div>
+
+<div class="sheet" id="okSheet" role="dialog" aria-modal="true" aria-labelledby="okTitle" aria-hidden="true" data-persist="1">
+  <div class="sheet__bg"></div>
+  <div class="sheet__panel">
+    <div class="sheet__grab"></div>
+    <div class="sheet__body" id="okBody" style="padding-top:18px"></div>
+    <div class="sheet__foot" id="okFoot"></div>
+  </div>
+</div>
+
+<div class="sheet" id="acctSheet" role="dialog" aria-modal="true" aria-labelledby="acctTitle" aria-hidden="true">
+  <div class="sheet__bg"></div>
+  <div class="sheet__panel">
+    <div class="sheet__grab"></div>
+    <div class="sheet__head"><div><h2 id="acctTitle">Minha conta</h2><p id="acctSub"></p></div><button class="sheet__x" type="button" data-close aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="sheet__body" id="acctBody"></div>
+  </div>
+</div>
+
+<div class="sheet" id="profSheet" role="dialog" aria-modal="true" aria-labelledby="profTitle" aria-hidden="true">
+  <div class="sheet__bg"></div>
+  <div class="sheet__panel">
+    <div class="sheet__grab"></div>
+    <div class="sheet__head"><div><h2 id="profTitle">Meus dados</h2><p id="profSub">Mantenha seu cadastro atualizado.</p></div><button class="sheet__x" type="button" id="profX" data-close aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="sheet__body">
+      <form class="form" id="profForm" novalidate>
+        <div class="field"><label for="pfName">Nome completo</label><input id="pfName" type="text" autocomplete="name" required></div>
+        <div class="field"><label for="pfPhone">WhatsApp (com DDD)</label><input id="pfPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(83) 90000-0000" required></div>
+        <div class="row3">
+          <div class="field"><label for="pfAge">Idade</label><input id="pfAge" type="number" inputmode="numeric" min="1" max="120" required></div>
+          <div class="field"><label for="pfHeight">Altura</label><input id="pfHeight" type="text" inputmode="decimal" placeholder="1,70" required></div>
+          <div class="field"><label for="pfWeight">Peso (kg)</label><input id="pfWeight" type="number" inputmode="decimal" min="10" max="400" step="0.1" required></div>
         </div>
-        <div class="field-row">
-          <div class="field">
-            <label for="regHeight">Altura</label>
-            <input id="regHeight" type="text" inputmode="decimal" required placeholder="ex: 1,70 ou 170">
-            <p class="hint">Pode escrever em metros (1,70) ou centímetros (170) — tanto faz.</p>
-          </div>
-          <div class="field">
-            <label for="regWeight">Peso (kg)</label>
-            <input id="regWeight" type="number" min="10" max="400" step="0.1" required placeholder="ex: 70">
-          </div>
-        </div>
-        <div class="field">
-          <label for="regEmail">E-mail</label>
-          <input id="regEmail" type="email" autocomplete="email" required placeholder="seu@email.com">
-        </div>
-        <div class="field">
-          <label for="regPassword">Senha</label>
-          <div class="pw-wrap"><input id="regPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="mínimo 6 caracteres"></div>
-        </div>
-        <p class="error-text" id="registerError"></p>
-        <button type="submit" class="btn btn-primary btn-block" id="registerSubmitBtn">Criar minha conta</button>
+        <div class="field"><label for="pfEmail">E-mail (não pode ser alterado)</label><input id="pfEmail" type="email" disabled></div>
+        <p class="err" id="pfErr" role="alert"></p>
+        <button class="btn btn--primary btn--block btn--lg" type="submit" id="pfBtn">Salvar</button>
       </form>
-
-      <div class="auth-foot" id="authSwitchHint">Ainda não tem conta? <span class="link-btn" id="goRegister">Criar conta</span></div>
-
-      <div class="social-row" style="margin-top:22px;">
-        <a class="btn-google" id="googleReviewAuth" href="https://share.google/83p4Nedt1tdauYiOr" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm5.3 8.6l-6 6-3.6-3.6 1.4-1.4 2.2 2.2 4.6-4.6z"/></svg>
-          Avaliar no Google
-        </a>
-        <a class="btn-instagram hidden" id="instaBtnAuth" href="#" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 3.3.15 4.8 1.7 5 5 .07 1.3.07 1.6.07 4.8s0 3.6-.07 4.8c-.15 3.3-1.7 4.8-5 5-1.3.07-1.6.07-4.9.07s-3.6 0-4.9-.07c-3.3-.15-4.8-1.7-5-5C2 15.6 2 15.3 2 12.1s0-3.6.07-4.9c.15-3.3 1.7-4.8 5-5C8.4 2.2 8.7 2.2 12 2.2zm0 1.8c-3.1 0-3.5 0-4.7.07-2.3.1-3.5 1.3-3.6 3.6C3.6 8.9 3.6 9.3 3.6 12s0 3.1.07 4.3c.1 2.3 1.3 3.5 3.6 3.6 1.2.06 1.6.07 4.7.07s3.5 0 4.7-.07c2.3-.1 3.5-1.3 3.6-3.6.06-1.2.07-1.6.07-4.3s0-3.1-.07-4.3c-.1-2.3-1.3-3.5-3.6-3.6C15.5 4 15.1 4 12 4zm0 3.6a4.4 4.4 0 1 1 0 8.8 4.4 4.4 0 0 1 0-8.8zm0 1.8a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2zm4.6-2.3a1 1 0 1 1 0 2.1 1 1 0 0 1 0-2.1z"/></svg>
-          Instagram
-        </a>
-      </div>
+      <div id="dangerZone" style="margin-top:26px;padding-top:22px;border-top:1px solid var(--line);display:grid;gap:10px"><p class="hint">Quer apagar seus dados? Isso remove seu cadastro e encerra seu acesso. Registros de consultas já realizadas podem ser mantidos para controle financeiro e obrigações legais.</p><button class="btn btn--danger btn--block" type="button" id="delAcct">Excluir minha conta</button></div>
     </div>
-  </div>
-
-  <div class="container" id="galleryAuthWrap" style="padding-bottom:50px;">
-    <div class="section-title"><h2>Atendimentos &amp; depoimentos</h2></div>
-    <div class="gallery-grid" id="galleryGridAuth"></div>
   </div>
 </div>
 
-<!-- ======================= DASH VIEW ======================= -->
-<div id="dashView" class="page hidden">
-  <div class="container">
-    <div class="topbar">
-      <div class="brand">
-        <div class="logo-badge"><img src="logo-icon.png" alt=""></div>
-        <div class="brand-text"><b>Raul Enrique</b><span>QUIROPRAXIA</span></div>
-      </div>
-      <div class="actions">
-        <a class="btn-instagram hidden" id="instaBtnDash" href="#" target="_blank" rel="noopener">Instagram</a>
-        <a class="btn-google" id="googleReviewDash" href="https://share.google/83p4Nedt1tdauYiOr" target="_blank" rel="noopener">Avaliar no Google</a>
-        <button class="btn btn-ghost btn-sm" id="logoutBtn">Sair</button>
-      </div>
-    </div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Visualização ampliada"><button class="lb__x" type="button" id="lbX" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button><button class="lb__p" type="button" id="lbP" aria-label="Anterior"><svg class="ico" aria-hidden="true"><use href="#i-chev-l"/></svg></button><div id="lbM"></div><button class="lb__n" type="button" id="lbN" aria-label="Próximo"><svg class="ico" aria-hidden="true"><use href="#i-chev-r"/></svg></button><div class="lb__cap" id="lbC"></div></div>
 
-    <div class="hero-row">
-      <div>
-        <h1>Olá, <span id="clientFirstName">—</span></h1>
-        <p class="welcome-sub">Escolha um serviço, a data e o horário para agendar sua sessão.</p>
-      </div>
-      <img src="logo.png" alt="" class="logo-full" style="height:60px;">
-    </div>
+<div class="bootmsg" id="bootMsg" hidden role="alert"><b>O site não carregou por completo.</b><br><span id="bootDetail">Pode ser a conexão. Toque para tentar de novo.</span><br><button class="btn btn--ghost btn--sm" type="button" id="bootRetry">Recarregar</button></div>
+<noscript><div class="bootmsg">Para agendar online é preciso ativar o JavaScript do navegador. Você também pode chamar no WhatsApp.</div></noscript>
 
-    <div class="notice-banner hidden" id="noticeBanner">
-      <div>🔔 <span id="noticeText"></span></div>
-      <button class="close-notice" id="noticeCloseBtn" aria-label="Fechar aviso">&times;</button>
-    </div>
-
-    <div class="glass panel review-strip tilt" data-tilt>
-      <div class="glass-glint"></div>
-      <div><span class="stars">★★★★★</span> <b>Avalie sua experiência</b><p style="margin:2px 0 0;">Sua opinião ajuda outras pessoas a nos encontrar.</p></div>
-      <div class="social-row">
-        <a class="btn-google" href="https://share.google/83p4Nedt1tdauYiOr" target="_blank" rel="noopener">Avaliar no Google</a>
-        <a class="btn-instagram hidden" id="instaBtnFooter" href="#" target="_blank" rel="noopener">Instagram</a>
-      </div>
-    </div>
-
-    <!-- SOBRE MIM -->
-    <div class="glass about-section tilt" id="aboutSection" data-tilt>
-      <div class="glass-glint"></div>
-      <div class="about-head">
-        <img src="logo-icon.png" alt="" class="about-photo hidden" id="aboutPhoto">
-        <h2 style="margin:0;">Sobre mim</h2>
-      </div>
-      <p class="about-bio" id="aboutBioText">Carregando…</p>
-      <div class="about-extra" id="aboutExtraText"></div>
-      <button class="link-btn about-toggle" id="aboutToggleBtn">Ler biografia completa</button>
-    </div>
-
-    <div class="section-title"><h2>Serviços</h2><span id="promoLine"></span></div>
-    <div class="grid-services" id="servicesGrid"></div>
-
-    <div class="section-title"><h2>Agendar sessão</h2></div>
-    <div class="booking-grid">
-      <div class="glass booking-panel tilt" data-tilt>
-        <div class="glass-glint"></div>
-        <h3>1. Escolha a data</h3>
-        <div class="cal-nav">
-          <button type="button" id="cliCalPrev" aria-label="Semana anterior">‹</button>
-          <div class="cal-label" id="cliCalLabel">—</div>
-          <button type="button" id="cliCalNext" aria-label="Próxima semana">›</button>
-        </div>
-        <div class="cal-grid" id="cliCalGrid"></div>
-
-        <h3 style="margin-top:24px;">2. Escolha o horário</h3>
-        <div class="slots" id="slotsWrap"><p class="muted">Selecione uma data primeiro.</p></div>
-      </div>
-
-      <div class="glass booking-panel tilt" data-tilt>
-        <div class="glass-glint"></div>
-        <h3>Resumo do agendamento</h3>
-        <div class="summary-line"><span>Serviço</span><b id="sumService">—</b></div>
-        <div class="summary-line"><span>Data</span><b id="sumDate">—</b></div>
-        <div class="summary-line"><span>Horário</span><b id="sumTime">—</b></div>
-        <div class="summary-line"><span>Sessão nº</span><b id="sumSessionNum">—</b></div>
-        <div class="summary-total">
-          <span>Total</span>
-          <div style="text-align:right;">
-            <span class="price-struck hidden" id="sumPriceStruck"></span>
-            <span class="amt" id="sumTotal">R$ 0</span>
-          </div>
-        </div>
-        <div id="sumDiscountBadge" class="hidden"></div>
-        <button class="btn btn-accent btn-block" id="confirmBookingBtn" style="margin-top:20px;">Confirmar agendamento</button>
-      </div>
-    </div>
-
-    <div class="section-title">
-      <h2>Seu histórico de consultas</h2>
-      <button class="link-btn" id="editQuestBtn">Editar minhas respostas da anamnese</button>
-    </div>
-    <div class="glass panel tilt" data-tilt>
-      <div class="glass-glint"></div>
-      <div class="history-list" id="historyList"><p class="muted">Nenhuma consulta no histórico ainda.</p></div>
-    </div>
-
-    <div class="section-title" id="galleryDashWrap"><h2>Atendimentos &amp; depoimentos</h2></div>
-    <div class="gallery-grid" id="galleryGridDash" style="margin-bottom:40px;"></div>
-  </div>
-
-  <footer class="site-foot">Raul Enrique Quiropraxia — cuidando da sua coluna com técnica e atenção.</footer>
-</div>
-
-<!-- ======================= MODAL: QUESTIONÁRIO ======================= -->
-<div class="modal-backdrop" id="questModal">
-  <div class="modal glass tilt" data-tilt>
-    <div class="glass-glint"></div>
-    <div class="modal-head">
-      <div>
-        <h2>Antes de começar</h2>
-        <p style="margin:0;">Essas informações nos ajudam a te atender melhor. É só uma vez.</p>
-      </div>
-    </div>
-    <div class="q-progress"><span class="done"></span><span></span><span></span><span></span><span></span></div>
-    <form id="questForm">
-      <div class="field">
-        <label>1. Qual o motivo do seu agendamento?</label>
-        <textarea id="q1" required placeholder="Ex: dor nas costas após esforço físico..."></textarea>
-      </div>
-      <div class="field">
-        <label>2. Onde você sente as dores principais? <span class="hint" style="display:inline;">(pode marcar mais de uma)</span></label>
-        <div class="choice-group" id="q2Group"></div>
-        <p class="error-text" id="q2Error"></p>
-      </div>
-      <div class="field">
-        <label>3. Intensidade da dor (0 = sem dor, 10 = insuportável)</label>
-        <input id="q3" type="range" min="0" max="10" value="5">
-        <p class="hint">Selecionado: <b id="q3Val">5</b></p>
-      </div>
-      <div class="field">
-        <label>4. Qual sua maior dificuldade para se movimentar? <span class="hint" style="display:inline;">(pode marcar mais de uma)</span></label>
-        <div class="choice-group" id="q4Group"></div>
-        <p class="error-text" id="q4Error"></p>
-      </div>
-      <div class="field">
-        <label>5. Deixe aqui qualquer observação que queira compartilhar</label>
-        <textarea id="q5" placeholder="Fique à vontade para contar o que achar importante (opcional)"></textarea>
-      </div>
-      <button type="submit" class="btn btn-primary btn-block" id="questSubmitBtn">Enviar e continuar</button>
-    </form>
-  </div>
-</div>
-
-<!-- ======================= MODAL: CONFIRMAÇÃO ======================= -->
-<div class="modal-backdrop" id="confirmModal">
-  <div class="modal glass tilt" data-tilt>
-    <div class="glass-glint"></div>
-    <div class="modal-head">
-      <h2>Confirme seu agendamento</h2>
-      <button class="modal-close" id="closeConfirmModal">&times;</button>
-    </div>
-    <div class="summary-line"><span>Serviço</span><b id="cfService">—</b></div>
-    <div class="summary-line"><span>Data</span><b id="cfDate">—</b></div>
-    <div class="summary-line"><span>Horário</span><b id="cfTime">—</b></div>
-    <div class="summary-total"><span>Total</span><span class="amt" id="cfTotal">R$ 0</span></div>
-    <div class="pay-notice">
-      <b>Para confirmar sua vaga</b> é necessário o envio de <b>50% do valor</b> da consulta/plano contratado. Ao continuar, vamos abrir o WhatsApp com uma mensagem pronta para você finalizar o combinado diretamente comigo.
-    </div>
-    <button class="btn btn-accent btn-block" id="goWhatsBtn" style="margin-top:18px;">Continuar no WhatsApp</button>
-  </div>
-</div>
-
-<script type="module" src="firebase-config.js"></script>
-<script src="sound.js"></script>
-<script src="ui.js"></script>
-<script type="module" src="app.js"></script>
-<script>if ("serviceWorker" in navigator){ window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); }); }</script>
+<script type="module" src="app.js?v=261223.8f40b6"></script>
+<script src="reg-sw.js?v=261223.8f40b6" defer></script>
 </body>
 </html>

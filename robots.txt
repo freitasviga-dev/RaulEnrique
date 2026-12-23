@@ -1,0 +1,8 @@
+# Raul Enrique · Quiropraxista
+User-agent: *
+Allow: /
+# o painel é restrito (também protegido por login e marcado como noindex)
+Disallow: /admin.html
+Disallow: /RaulEnrique/admin.html
+
+Sitemap: https://freitasviga-dev.github.io/RaulEnrique/sitemap.xml

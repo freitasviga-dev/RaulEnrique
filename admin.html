@@ -1,280 +1,143 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Painel Admin — Raul Enrique Quiropraxia</title>
-<meta name="theme-color" content="#080b11">
-<link rel="manifest" href="manifest-admin.json">
-<link rel="icon" href="logo-icon.png">
-<link rel="apple-touch-icon" href="logo-icon.png">
-<link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: data: https:; font-src 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="app-version" content="261223.8f40b6">
+<title>Painel · Raul Enrique</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#06090f">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest-admin.json?v=261223.8f40b6">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="icon-admin-192.png">
+<link rel="preload" href="font-instrument-serif-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="font-instrument-sans-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="admin.css?v=261223.8f40b6">
+<script src="boot.js?v=261223.8f40b6"></script>
+<script src="site-config.js?v=261223.8f40b6"></script>
 </head>
-<body>
+<body class="admin">
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-chev-u" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+<symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/></symbol>
+<symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6M14 11v6"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M1 1l22 22"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></symbol>
+<symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+<symbol id="i-diamond" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M8 9l4 12 4-12-4-6z"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-15-6.7L3 8M3 3v5h5M3 12a9 9 0 0 0 15 6.7L21 16M21 21v-5h-5"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+<symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+<symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM23 9l-6 6M17 9l6 6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7h-6v7H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M2 10h20M16 15h2"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><path d="M7 7h.01"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+<symbol id="i-pulse" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+<symbol id="i-spine" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="3.2" rx="1.2"/><rect x="8.5" y="6.8" width="7" height="3.4" rx="1.2"/><rect x="8" y="11.8" width="8" height="3.6" rx="1.2"/><rect x="7.5" y="17" width="9" height="3.8" rx="1.3"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M22 3H2l8 9.5V19l4 2v-8.5z"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/><circle cx="5" cy="12" r="1.3" fill="currentColor"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M16 7l3 3M14 9l2 2"/></symbol>
+<symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 18h.01"/></symbol>
+<symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M3 21l1.65-4.9A8.9 8.9 0 1 1 8 19.4z"/><path d="M9 8.6c0 3.3 2.9 6.2 6.2 6.2l1.5-1.3-2.2-1.3-.9.8c-.9-.4-1.9-1.4-2.3-2.3l.8-.9L10.8 7.6z"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="m1 6 7-3 8 3 7-3v15l-7 3-8-3-7 3zM8 3v15M16 6v15"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+<symbol id="i-check-c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></symbol>
+<symbol id="i-x-c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 1 4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+<symbol id="i-wa-solid" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.38A9.9 9.9 0 1 0 12.04 2zm5.82 14.1c-.25.7-1.45 1.34-2 1.4-.52.06-1.17.09-1.9-.12-.44-.14-1-.32-1.72-.63-3.03-1.3-5-4.35-5.15-4.55-.15-.2-1.23-1.63-1.23-3.1 0-1.48.77-2.2 1.05-2.5.27-.3.6-.37.8-.37h.57c.18 0 .43-.07.67.52.25.6.85 2.07.93 2.22.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.05 1.13 1 2.08 1.31 2.38 1.46.3.15.47.12.65-.07.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.72.82 2.02.97.3.15.5.22.57.35.07.12.07.72-.18 1.42z"/></symbol>
+</svg>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
 
-<div id="toastWrap" class="toast-wrap"></div>
-
-<!-- ======================= LOGIN ======================= -->
-<div id="adminLoginView" class="admin-login-wrap">
-  <img src="logo.png" alt="" class="logo-corner br" style="opacity:.05; width:260px; position:fixed;">
-  <div class="auth-card glass tilt" data-tilt>
-    <div class="glass-glint"></div>
-    <div class="auth-head">
-      <img src="logo.png" alt="Raul Enrique Quiropraxia" class="logo-full lg">
-      <p>Painel administrativo — acesso restrito</p>
-    </div>
-    <form id="adminLoginForm">
-      <div class="field">
-        <label for="adminEmail">E-mail</label>
-        <input id="adminEmail" type="email" required autocomplete="email" placeholder="seu@email.com">
-      </div>
-      <div class="field">
-        <label for="adminPassword">Senha</label>
-        <div class="pw-wrap"><input id="adminPassword" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
-      </div>
-      <p class="error-text" id="adminLoginError"></p>
-      <button type="submit" class="btn btn-primary btn-block" id="adminLoginBtn">Entrar</button>
+<!-- ===== entrar ===== -->
+<section class="login" id="login" hidden aria-labelledby="loginH">
+  <div class="plate plate--ice login__card">
+    <img class="login__logo" src="img-logo.webp" alt="Raul Enrique Quiropraxista" width="300" height="125">
+    <div><span class="eyebrow">Área restrita</span><h1 class="display chrome" id="loginH" style="font-size:42px;margin-top:6px">Painel do <em>Raul</em></h1></div>
+    <form class="form" id="loginForm" novalidate>
+      <div class="field"><label for="lgEmail">E-mail</label><input id="lgEmail" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+      <div class="field"><label for="lgPass">Senha</label><div class="pw"><input id="lgPass" type="password" autocomplete="current-password" required></div></div>
+      <p class="err" id="lgErr" role="alert"></p>
+      <p class="hint" id="lgOk" hidden></p>
+      <button class="btn btn--primary btn--block btn--lg" type="submit" id="lgBtn">Entrar no painel</button>
+      <button class="btn btn--text" type="button" id="lgReset" style="justify-self:center">Esqueci minha senha</button>
     </form>
+    <a class="btn btn--ghost btn--block" href="index.html">Voltar ao site</a>
   </div>
+</section>
+
+<!-- ===== conta sem permissão ===== -->
+<section class="login" id="denied" hidden aria-labelledby="deniedH">
+  <div class="plate login__card">
+    <svg class="ico" style="width:42px;height:42px;color:var(--warn)" aria-hidden="true"><use href="#i-lock"/></svg>
+    <div><h1 class="display" id="deniedH" style="font-size:36px">Acesso restrito</h1><p class="lede" style="margin-top:10px">A conta <b id="deniedMail"></b> não tem permissão para abrir o painel.</p></div>
+    <a class="btn btn--primary btn--block" href="index.html">Voltar ao site</a>
+    <button class="btn btn--ghost btn--block" type="button" id="deniedOut">Entrar com outra conta</button>
+  </div>
+</section>
+
+<!-- ===== painel ===== -->
+<div class="adm" id="adm" hidden>
+  <aside class="adm__side" aria-label="Menu do painel">
+    <a class="adm__brand" href="#hoje"><img src="img-emblema-sm.webp" alt="" width="26" height="42"><span><b>Raul Enrique</b><small>Painel</small></span></a>
+    <nav id="sideNav" aria-label="Seções"></nav>
+    <div class="adm__sidefoot"><a class="btn btn--ghost btn--sm btn--block" href="index.html" target="_blank" rel="noopener">Ver o site</a><button class="btn btn--text btn--sm" type="button" id="sideOut">Sair</button></div>
+  </aside>
+  <div class="adm__col">
+    <header class="adm__top">
+      <div><span class="eyebrow" id="topEyebrow">Painel</span><h1 class="display" id="topTitle">Hoje</h1></div>
+      <div class="adm__topact"><button class="icon-btn" type="button" id="refreshBtn" aria-label="Atualizar dados"></button><button class="icon-btn" type="button" id="soundBtn" aria-label="Alternar sons" aria-pressed="true" data-nosound></button></div>
+    </header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+  <nav class="adm__tabs" id="tabs" aria-label="Navegação principal"></nav>
 </div>
 
-<!-- ======================= PAINEL ======================= -->
-<div id="adminShell" class="admin-shell hidden">
-  <nav class="admin-nav glass">
-    <div class="brand">
-      <div class="logo-badge"><img src="logo-icon.png" alt=""></div>
-      <div class="brand-text"><b>Raul Enrique</b><span>PAINEL ADMIN</span></div>
-    </div>
-    <button data-sec="overview" class="active">📊 Visão geral</button>
-    <button data-sec="schedule">📅 Agenda &amp; horários</button>
-    <button data-sec="services">🩺 Serviços</button>
-    <button data-sec="discounts">🎟️ Descontos</button>
-    <button data-sec="promotions">🎁 Promoções</button>
-    <button data-sec="gallery">🖼️ Galeria &amp; depoimentos</button>
-    <button data-sec="about">👤 Sobre mim</button>
-    <button data-sec="notifications">🔔 Notificações</button>
-    <button data-sec="clients">🧑‍🤝‍🧑 Clientes</button>
-    <button data-sec="appointments">🗓️ Agendamentos</button>
-    <button data-sec="finance">💰 Financeiro</button>
-    <div class="nav-bottom">
-      <button id="adminLogoutBtn">🚪 Sair</button>
-    </div>
-  </nav>
-
-  <main class="admin-main">
-
-    <section id="sec-overview" class="admin-section">
-      <div class="admin-head"><h1>Visão geral</h1></div>
-      <div class="stat-row">
-        <div class="glass stat-card tilt" data-tilt><div class="glass-glint"></div><div class="num" id="statClients">0</div><div class="lbl">Clientes cadastrados</div></div>
-        <div class="glass stat-card tilt" data-tilt><div class="glass-glint"></div><div class="num" id="statPending">0</div><div class="lbl">Agendamentos pendentes</div></div>
-        <div class="glass stat-card tilt" data-tilt><div class="glass-glint"></div><div class="num" id="statConfirmed">0</div><div class="lbl">Confirmados</div></div>
-        <div class="glass stat-card tilt" data-tilt><div class="glass-glint"></div><div class="num" id="statMonthRevenue">R$0</div><div class="lbl">Faturamento do mês (confirmado)</div></div>
-      </div>
-      <div class="glass panel">
-        <h3>Últimos agendamentos</h3>
-        <div class="table-wrap"><table class="data-table" id="overviewTable">
-          <thead><tr><th>Cliente</th><th>Serviço</th><th>Data</th><th>Horário</th><th>Status</th></tr></thead>
-          <tbody></tbody>
-        </table></div>
-      </div>
-    </section>
-
-    <section id="sec-schedule" class="admin-section hidden">
-      <div class="admin-head"><h1>Agenda &amp; horários</h1></div>
-      <div class="glass panel">
-        <h3>Dias disponíveis</h3>
-        <p class="muted" style="font-size:.84rem;">Toque num dia para abrir (verde) ou fechar (cinza) o agendamento nessa data. Isso aparece para o cliente em tempo real.</p>
-        <div class="cal-nav">
-          <button type="button" id="calPrevBtn" aria-label="Semana anterior">‹</button>
-          <div class="cal-label" id="calWeekLabel">—</div>
-          <button type="button" id="calNextBtn" aria-label="Próxima semana">›</button>
-        </div>
-        <div class="cal-grid" id="adminCalGrid"></div>
-      </div>
-      <div class="glass panel">
-        <h3>Horários disponíveis por dia da semana</h3>
-        <p class="muted" style="font-size:.84rem;">Cada dia da semana pode ter horários diferentes — escolha o dia na aba e cadastre os horários só dele.</p>
-        <div class="wd-tabs" id="wdTabs"></div>
-        <div class="chip-list" id="timeSlotsWrap"></div>
-        <div class="inline-form" style="margin-top:14px;">
-          <div class="field"><label>Novo horário</label><input type="time" id="newSlotInput"></div>
-          <button type="button" class="btn btn-ghost btn-sm" id="addSlotBtn">+ Adicionar</button>
-        </div>
-        <div class="field" style="max-width:420px; margin-top:20px;">
-          <label>Tolerância de atraso no atendimento (minutos)</label>
-          <input type="number" id="bufferMinutesInput" min="0" max="60" step="5" value="0">
-          <p class="hint">Ex.: 40 → se o cliente marcar 8:00, a mensagem do WhatsApp avisa que o atendimento pode começar entre 8:00 e 8:40, caso você precise de mais tempo.</p>
-        </div>
-      </div>
-      <button class="btn btn-accent" id="saveScheduleBtn">Salvar agenda</button>
-    </section>
-
-    <section id="sec-services" class="admin-section hidden">
-      <div class="admin-head"><h1>Serviços</h1><button class="btn btn-ghost btn-sm" id="addServiceBtn">+ Novo serviço</button></div>
-      <div id="servicesAdminList"></div>
-      <button class="btn btn-accent" id="saveServicesBtn">Salvar serviços</button>
-    </section>
-
-    <section id="sec-discounts" class="admin-section hidden">
-      <div class="admin-head"><h1>Descontos por sessão</h1></div>
-      <div class="glass panel">
-        <p>Configure até <b>3 faixas</b> de desconto automático. Quando o cliente atingir aquele número de sessão, o desconto é aplicado sozinho no resumo, na confirmação e na mensagem do WhatsApp.</p>
-        <div id="discountsList"></div>
-        <button type="button" class="btn btn-ghost btn-sm" id="addDiscountBtn" style="margin-top:10px;">+ Adicionar faixa</button>
-      </div>
-      <button class="btn btn-accent" id="saveDiscountsBtn">Salvar descontos</button>
-    </section>
-
-    <section id="sec-promotions" class="admin-section hidden">
-      <div class="admin-head"><h1>Promoções</h1></div>
-      <div class="glass panel">
-        <div class="field"><label>Texto da promoção (aparece no topo dos serviços)</label><textarea id="promoTextInput" placeholder="Ex: Agende essa semana e ganhe uma avaliação postural gratuita!"></textarea></div>
-      </div>
-      <button class="btn btn-accent" id="savePromotionsBtn">Salvar promoção</button>
-    </section>
-
-    <section id="sec-gallery" class="admin-section hidden">
-      <div class="admin-head"><h1>Galeria &amp; depoimentos</h1></div>
-      <div class="glass panel">
-        <h3>Publicados</h3>
-        <div class="gallery-admin-grid" id="galleryAdminGrid"></div>
-      </div>
-      <div class="glass panel">
-        <h3>Adicionar foto ou vídeo (escolher arquivo)</h3>
-        <p class="muted" style="font-size:.84rem;">Fotos funcionam direto, sem precisar de nada no Firebase (a foto é comprimida automaticamente). Vídeos ainda precisam do Storage ativado (plano Blaze) — se não tiver, suba o vídeo pelo bloco manual abaixo.</p>
-        <div class="field"><label>Arquivo (imagem ou vídeo)</label><input type="file" id="galleryFileInput" accept="image/*,video/*"></div>
-        <div class="field"><label>Título (opcional)</label><input type="text" id="galleryTitleInput" placeholder="Ex: Sessão de ajuste lombar"></div>
-        <div class="field"><label>Depoimento (opcional)</label><textarea id="galleryTestimonialInput" placeholder="O que o cliente disse sobre o atendimento"></textarea></div>
-        <div class="field"><label>Nome do cliente (opcional)</label><input type="text" id="galleryAuthorInput" placeholder="Ex: Maria S."></div>
-        <button type="button" class="btn btn-accent" id="galleryUploadBtn">Enviar</button>
-        <p class="upload-progress" id="galleryUploadStatus"></p>
-      </div>
-      <div class="glass panel">
-        <h3>Adicionar sem usar o Storage (upload manual pelo GitHub)</h3>
-        <p class="muted" style="font-size:.84rem;">
-          Funciona sem precisar ativar o plano pago. Primeiro suba o arquivo de foto/vídeo no GitHub, dentro de uma pasta chamada
-          <b>gallery-photos</b> (ao subir, digite o nome assim: <code>gallery-photos/nome-do-arquivo.jpg</code>, do mesmo jeito que você já fez com a logo).
-          Depois, só informar aqui o caminho exato que usou.
-        </p>
-        <div class="field-row">
-          <div class="field"><label>Tipo</label>
-            <select id="galleryManualType"><option value="image">Foto</option><option value="video">Vídeo</option></select>
-          </div>
-          <div class="field"><label>Caminho do arquivo (ou link direto)</label><input type="text" id="galleryManualPath" placeholder="ex: gallery-photos/foto1.jpg"></div>
-        </div>
-        <div class="field"><label>Título (opcional)</label><input type="text" id="galleryManualTitle" placeholder="Ex: Sessão de ajuste lombar"></div>
-        <div class="field"><label>Depoimento (opcional)</label><textarea id="galleryManualTestimonial" placeholder="O que o cliente disse sobre o atendimento"></textarea></div>
-        <div class="field"><label>Nome do cliente (opcional)</label><input type="text" id="galleryManualAuthor" placeholder="Ex: Maria S."></div>
-        <button type="button" class="btn btn-ghost" id="galleryManualAddBtn">+ Adicionar à galeria</button>
-      </div>
-    </section>
-
-    <section id="sec-about" class="admin-section hidden">
-      <div class="admin-head"><h1>Sobre mim</h1></div>
-      <div class="glass panel">
-        <div class="field"><label>Biografia curta (sempre visível)</label><textarea id="aboutBioInput" placeholder="Um resumo curto sobre você e sua atuação."></textarea></div>
-        <div class="field"><label>Biografia completa (expandida ao clicar em "ler mais")</label><textarea id="aboutExtendedInput" style="min-height:160px;" placeholder="Formação, experiência, abordagem de tratamento..."></textarea></div>
-        <div class="field"><label>Link do Instagram</label><input type="url" id="aboutInstagramInput" placeholder="https://instagram.com/seuusuario"></div>
-        <div class="field">
-          <label>Foto de perfil (aparece redonda, ao lado da biografia)</label>
-          <img id="aboutPhotoPreview" class="about-photo-upload-preview hidden" src="" alt="">
-          <input type="file" id="aboutPhotoInput" accept="image/*">
-          <p class="hint">Funciona direto, sem precisar de nada no Firebase (a foto é comprimida automaticamente).</p>
-          <p class="upload-progress" id="aboutPhotoStatus"></p>
-          <p class="hint" style="margin-top:14px;">Ou, sem usar o Storage: suba a foto no GitHub (ex: <code>minha-foto.jpg</code> na raiz do repositório) e informe o nome aqui:</p>
-          <input type="text" id="aboutPhotoManualInput" placeholder="ex: minha-foto.jpg">
-        </div>
-      </div>
-      <button class="btn btn-accent" id="saveAboutBtn">Salvar</button>
-    </section>
-
-    <section id="sec-notifications" class="admin-section hidden">
-      <div class="admin-head"><h1>Notificações</h1></div>
-      <div class="glass panel">
-        <p>Escreva um aviso e envie para todos os clientes — aparece como uma faixa no painel deles assim que entrarem no site.</p>
-        <div class="field"><label>Mensagem</label><textarea id="notifTextInput" placeholder="Ex: Hoje teremos horários extras até às 19h!"></textarea></div>
-        <button type="button" class="btn btn-accent" id="sendNotifBtn">Enviar notificação</button>
-      </div>
-      <div class="glass panel">
-        <h3>Enviadas recentemente</h3>
-        <div class="notif-history" id="notifHistory"><p class="muted">Nenhuma notificação enviada ainda.</p></div>
-      </div>
-    </section>
-
-    <section id="sec-clients" class="admin-section hidden">
-      <div class="admin-head">
-        <h1>Clientes (<span id="clientCount">0</span>)</h1>
-        <div class="search-box"><input type="text" id="clientSearch" placeholder="Filtrar por nome..."></div>
-      </div>
-      <div class="glass panel">
-        <div class="table-wrap"><table class="data-table" id="clientsTable">
-          <thead><tr><th>Nome</th><th>Idade</th><th>Altura/Peso</th><th>E-mail</th><th>Sessões concluídas</th><th>Total gasto</th><th>Ações</th></tr></thead>
-          <tbody></tbody>
-        </table></div>
-      </div>
-    </section>
-
-    <section id="sec-appointments" class="admin-section hidden">
-      <div class="admin-head">
-        <h1>Agendamentos</h1>
-        <div class="flex gap-12" style="flex-wrap:wrap;">
-          <input type="date" id="apptDateFrom" class="field" style="padding:9px 12px; border-radius:999px; border:1px solid var(--panel-border); background:rgba(5,8,13,.5); color:var(--ink);">
-          <input type="date" id="apptDateTo" style="padding:9px 12px; border-radius:999px; border:1px solid var(--panel-border); background:rgba(5,8,13,.5); color:var(--ink);">
-          <select id="apptStatusFilter" style="padding:9px 14px; border-radius:999px; border:1px solid var(--panel-border); background:rgba(5,8,13,.5); color:var(--ink);">
-            <option value="">Todos os status</option>
-            <option value="pendente">Pendentes</option>
-            <option value="confirmado">Confirmados</option>
-            <option value="concluida">Finalizados</option>
-            <option value="cancelado">Cancelados</option>
-          </select>
-        </div>
-      </div>
-      <div class="glass panel">
-        <div class="table-wrap"><table class="data-table" id="apptTable">
-          <thead><tr><th>Cliente</th><th>Serviço</th><th>Data</th><th>Horário</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead>
-          <tbody></tbody>
-        </table></div>
-      </div>
-    </section>
-
-    <section id="sec-finance" class="admin-section hidden">
-      <div class="admin-head"><h1>Financeiro</h1></div>
-      <div class="stat-row">
-        <div class="glass stat-card tilt" data-tilt><div class="glass-glint"></div><div class="num" id="finTotalConcluded">R$0</div><div class="lbl">Total recebido (finalizados)</div></div>
-        <div class="glass stat-card tilt" data-tilt><div class="glass-glint"></div><div class="num" id="finTotalMonth">R$0</div><div class="lbl">Faturamento do mês</div></div>
-        <div class="glass stat-card tilt" data-tilt><div class="glass-glint"></div><div class="num" id="finTotalPending">R$0</div><div class="lbl">A confirmar/receber</div></div>
-        <div class="glass stat-card tilt" data-tilt><div class="glass-glint"></div><div class="num" id="finAvgTicket">R$0</div><div class="lbl">Ticket médio</div></div>
-      </div>
-      <div class="glass panel">
-        <h3>Faturamento por serviço</h3>
-        <div class="table-wrap"><table class="data-table" id="finServiceTable">
-          <thead><tr><th>Serviço</th><th>Qtd. finalizadas</th><th>Total</th></tr></thead>
-          <tbody></tbody>
-        </table></div>
-      </div>
-      <div class="glass panel">
-        <h3>Relatórios semanais</h3>
-        <p class="muted" style="font-size:.84rem;">Clique no botão abaixo ao final da semana para gerar um relatório em PDF dos agendamentos confirmados/finalizados dos últimos 7 dias. O arquivo fica salvo aqui para download quando precisar.</p>
-        <div class="flex gap-12" style="flex-wrap:wrap; margin-bottom:16px;">
-          <button class="btn btn-accent btn-sm" id="genReportBtn">Gerar relatório da semana</button>
-          <input type="month" id="reportMonthFilter" style="padding:9px 14px; border-radius:999px; border:1px solid var(--panel-border); background:rgba(5,8,13,.5); color:var(--ink);">
-        </div>
-        <div class="table-wrap"><table class="data-table" id="reportsTable">
-          <thead><tr><th>Período</th><th>Gerado em</th><th>Total</th><th>Qtd.</th><th>Arquivo</th></tr></thead>
-          <tbody></tbody>
-        </table></div>
-      </div>
-    </section>
-
-  </main>
-</div>
-
-<script type="module" src="firebase-config.js"></script>
-<script src="sound.js"></script>
-<script src="ui.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script type="module" src="admin.js"></script>
-<script>if ("serviceWorker" in navigator){ window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); }); }</script>
+<div class="bootmsg" id="bootMsg" hidden role="alert"><b>O painel não carregou por completo.</b><br><span id="bootDetail">Pode ser a conexão. Toque para tentar de novo.</span><br><button class="btn btn--ghost btn--sm" type="button" id="bootRetry">Recarregar</button></div>
+<noscript><div class="bootmsg">Ative o JavaScript do navegador para usar o painel.</div></noscript>
+<script type="module" src="admin.js?v=261223.8f40b6"></script>
+<script src="reg-sw.js?v=261223.8f40b6" defer></script>
 </body>
 </html>

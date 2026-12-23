@@ -1,59 +1,152 @@
 rules_version = '2';
+
+// ════════════════════════════════════════════════════════════════════════════
+//  REGRAS DE SEGURANÇA — Raul Enrique · Quiropraxia
+//
+//  Como publicar:  Firebase Console → Firestore Database → Regras
+//                  → apague tudo, cole este arquivo inteiro → Publicar.
+//
+//  Em uma frase: o público só enxerga o que o site precisa mostrar (serviços,
+//  agenda livre, galeria, avisos). Dados de pacientes e consultas só podem ser
+//  lidos pelo próprio paciente e pelo administrador. Preços, agenda e textos do
+//  site só o administrador altera. Tudo que não está listado aqui é NEGADO.
+// ════════════════════════════════════════════════════════════════════════════
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isSignedIn() { return request.auth != null; }
-    function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
+    // ─────────────── funções auxiliares ───────────────
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
 
-    // IMPORTANTE: troque pelo(s) mesmo(s) e-mail(s) usados em ADMIN_EMAILS (firebase-config.js)
-    // (comparação sempre em minúsculas, para não dar diferença de maiúscula/minúscula)
+    // E-mail do administrador (sempre em minúsculas).
+    // Precisa ser o mesmo de site-config.js → adminEmails.
+    // Para incluir outra pessoa: ['um@email.com', 'outro@email.com']
     function isAdmin() {
-      return isSignedIn() && request.auth.token.email.lower() in [
-        'raulenrique10@gmail.com'
-      ];
+      return signedIn()
+        && 'email' in request.auth.token
+        && request.auth.token.email.lower() in ['raulenrique10@gmail.com'];
     }
 
-    // Perfil de cada cliente (nome, altura, peso, idade, ficha de anamnese)
+    // Documento de cadastro do paciente logado
+    function myProfile() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+
+    // Tem cadastro e não está bloqueado pelo profissional
+    function activeProfile() {
+      return signedIn()
+        && exists(myProfile())
+        && get(myProfile()).data.get('blocked', false) != true;
+    }
+
+    // ─────────────── pacientes (dados pessoais e anamnese) ───────────────
     match /users/{uid} {
-      allow read:   if isOwner(uid) || isAdmin();
-      allow create: if isOwner(uid);
-      // o próprio cliente pode editar seus dados e sua anamnese, mas nunca o campo "blocked" (só o admin controla isso)
-      allow update: if isAdmin() || (
-        isOwner(uid) &&
-        request.resource.data.get('blocked', false) == resource.data.get('blocked', false)
-      );
+
+      // Cadastro novo: só campos conhecidos, nunca nasce bloqueado, com aceite da privacidade registrado
+      function newUserOk(d) {
+        return d.keys().hasOnly(['name', 'age', 'height', 'weight', 'email', 'phone', 'consentAt', 'consentVersion',
+                                 'questionnaireDone', 'questionnaire', 'blocked', 'blockedAt', 'createdAt', 'updatedAt'])
+          && d.get('blocked', false) == false
+          && 'consentAt' in d
+          && d.name is string && d.name.size() >= 2 && d.name.size() <= 120
+          && d.age is number && d.height is number && d.weight is number
+          && (!('phone' in d) || (d.phone is string && d.phone.size() >= 10 && d.phone.size() <= 15));
+      }
+
+      // O paciente só pode mudar os campos dele — nunca "blocked", "blockedAt" ou "createdAt"
+      function ownerUpdateOk() {
+        let d = request.resource.data;
+        let ch = d.diff(resource.data).affectedKeys();
+        return ch.hasOnly(['name', 'age', 'height', 'weight', 'email', 'phone', 'consentAt', 'consentVersion',
+                           'questionnaireDone', 'questionnaire', 'updatedAt'])
+          && (!('name' in ch) || (d.name is string && d.name.size() >= 2 && d.name.size() <= 120))
+          && (!('age' in ch) || d.age is number)
+          && (!('height' in ch) || d.height is number)
+          && (!('weight' in ch) || d.weight is number)
+          && (!('phone' in ch) || (d.phone is string && d.phone.size() >= 10 && d.phone.size() <= 15));
+      }
+
+      allow get:    if isOwner(uid) || isAdmin();
+      allow list:   if isAdmin();                       // só o administrador lista todos os pacientes
+      allow create: if isOwner(uid) && newUserOk(request.resource.data);
+      allow update: if isAdmin() || (isOwner(uid) && ownerUpdateOk());
+      allow delete: if isOwner(uid) || isAdmin();       // direito de exclusão (LGPD)
+
+      // Anotações privadas do profissional sobre o paciente — o paciente NÃO vê
+      match /notes/{noteId} {
+        allow read, write: if isAdmin();
+      }
+    }
+
+    // ─────────────── consultas ───────────────
+    match /appointments/{id} {
+
+      // Pedido de agendamento feito pelo paciente: sempre "pendente", só campos conhecidos,
+      // em nome dele mesmo e sem preço final maior que o de tabela
+      function bookingOk(d) {
+        return d.keys().hasOnly(['uid', 'clientName', 'clientEmail', 'clientPhone', 'service', 'serviceId', 'date', 'time',
+                                 'status', 'price', 'finalPrice', 'discountPercent', 'discountLabel', 'sessionNumber', 'createdAt'])
+          && d.uid == request.auth.uid
+          && d.status == 'pendente'
+          && d.date is string && d.date.size() == 10
+          && d.time is string && d.time.size() == 5
+          && d.price is number && d.finalPrice is number
+          && d.finalPrice >= 0 && d.finalPrice <= d.price
+          && d.clientName is string && d.clientName.size() <= 120
+          && d.clientEmail is string && d.clientEmail.size() <= 160
+          && d.clientPhone is string && d.clientPhone.size() <= 20
+          && d.service is string && d.service.size() <= 160
+          && d.serviceId is string && d.serviceId.size() <= 100
+          && d.discountLabel is string && d.discountLabel.size() <= 120
+          && d.discountPercent is number && d.discountPercent >= 0 && d.discountPercent <= 100
+          && d.sessionNumber is number;
+      }
+
+      // O paciente lê somente as consultas dele (a consulta precisa filtrar por uid); o admin lê todas
+      allow read:   if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isAdmin() || (activeProfile() && bookingOk(request.resource.data));
+      allow update, delete: if isAdmin();               // confirmar, concluir, cancelar, corrigir valor: só o admin
+    }
+
+    // ─────────────── horários ocupados (sem dados pessoais) ───────────────
+    match /availability/{date} {
+
+      // Primeiro agendamento do dia: cria o documento com exatamente 1 horário ocupado
+      function firstSlotOk(d) {
+        return d.keys().hasOnly(['taken'])
+          && d.taken is list && d.taken.size() == 1 && d.taken[0] is string;
+      }
+
+      // Demais agendamentos: o paciente só consegue ACRESCENTAR 1 horário ao campo "taken".
+      // Qualquer outro campo (por exemplo "blocked", os bloqueios do profissional) não pode mudar.
+      function addsOneSlot(before, after) {
+        return after.diff(before).affectedKeys().hasOnly(['taken'])
+          && after.taken is list
+          && after.taken.size() == before.get('taken', []).size() + 1
+          && after.taken.hasAll(before.get('taken', []));
+      }
+
+      allow read:   if true;                            // o site mostra os horários livres antes mesmo do login
+      allow create: if isAdmin() || (activeProfile() && firstSlotOk(request.resource.data));
+      allow update: if isAdmin() || (activeProfile() && addsOneSlot(resource.data, request.resource.data));
       allow delete: if isAdmin();
     }
 
-    // Agendamentos: o cliente só lê/cria os seus; o admin lê/edita/apaga todos
-    match /appointments/{id} {
-      allow read:   if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
-      allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
-      allow update, delete: if isAdmin();
-    }
-
-    // Horários ocupados por data (sem identificar o paciente) — usado para montar a agenda
-    match /availability/{date} {
-      allow read:  if isSignedIn();
-      allow write: if isSignedIn();
-    }
-
-    // Serviços, agenda, promoções, descontos — qualquer logado lê, só o admin edita.
-    // Galeria e "sobre mim" são públicos (precisam aparecer pra visitante que ainda nem criou conta).
+    // ─────────────── conteúdo público do site (serviços, agenda, textos, galeria) ───────────────
     match /config/{doc} {
-      allow read:  if isSignedIn() || doc in ['gallery', 'about'];
+      allow read:  if true;
       allow write: if isAdmin();
     }
 
-    // Relatórios semanais gerados pelo admin — uso exclusivamente interno
+    // Avisos para os pacientes
+    match /notifications/{id} {
+      allow read:  if true;
+      allow write: if isAdmin();
+    }
+
+    // Relatórios financeiros gerados no painel — uso interno
     match /reports/{id} {
       allow read, write: if isAdmin();
     }
 
-    // Avisos/notificações enviados pelo admin para todos os clientes
-    match /notifications/{id} {
-      allow read:  if isSignedIn();
-      allow write: if isAdmin();
-    }
+    // Qualquer outro caminho: negado por padrão.
   }
 }
