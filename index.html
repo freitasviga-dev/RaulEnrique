@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: data: https:; font-src 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-version" content="261223.8f40b6">
+<meta name="app-version" content="261223.87aab9">
 <title>Raul Enrique · Quiropraxista — Agende sua consulta online</title>
 <meta name="description" content="Agende online sua consulta de quiropraxia com Raul Enrique. Escolha o serviço, o dia e o horário em poucos toques e confirme pelo WhatsApp.">
 <meta name="theme-color" content="#06090f">
@@ -21,7 +21,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://freitasviga-dev.github.io/RaulEnrique/og-image.jpg">
-<link rel="manifest" href="manifest.json?v=261223.8f40b6">
+<link rel="manifest" href="manifest.json?v=261223.87aab9">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -31,9 +31,9 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js" crossorigin>
-<link rel="stylesheet" href="style.css?v=261223.8f40b6">
-<script src="boot.js?v=261223.8f40b6"></script>
-<script src="site-config.js?v=261223.8f40b6"></script>
+<link rel="stylesheet" href="style.css?v=261223.87aab9">
+<script src="boot.js?v=261223.87aab9"></script>
+<script src="site-config.js?v=261223.87aab9"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"HealthAndBeautyBusiness","name":"Raul Enrique · Quiropraxista","url":"https://freitasviga-dev.github.io/RaulEnrique/","image":"https://freitasviga-dev.github.io/RaulEnrique/og-image.jpg","telephone":"+5583981370049","description":"Consultas de quiropraxia com agendamento online."}</script>
 </head>
 <body>
@@ -108,6 +108,7 @@
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="grain" aria-hidden="true"></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="sprog" id="sprog" aria-hidden="true"><i></i></div>
 
 <header class="topbar" id="topbar">
   <div class="topbar__in">
@@ -175,7 +176,7 @@
     <div class="container">
       <div class="sec__head reveal"><span class="eyebrow">Passo a passo</span><h2 class="display chrome" id="hComo">Do primeiro toque à <em>consulta</em>.</h2><p class="lede">Sem filas de mensagem e sem esperar resposta para saber se há vaga: os horários livres aparecem aqui, em tempo real.</p></div>
       <ol class="steps">
-        <li class="step plate tilt reveal" style="--d:0"><span class="step__n">1</span><h3>Escolha o serviço</h3><p>Veja os valores e selecione o atendimento ideal para você.</p></li>
+        <li class="step plate tilt reveal" style="--d:0"><span class="step__n">1</span><h3>Escolha o serviço</h3><p id="stepSvcTxt">Veja os valores e selecione o atendimento ideal para você.</p></li>
         <li class="step plate tilt reveal" style="--d:1"><span class="step__n">2</span><h3>Reserve data e horário</h3><p>Toque em um dia disponível e escolha o melhor horário.</p></li>
         <li class="step plate tilt reveal" style="--d:2"><span class="step__n">3</span><h3>Confirme no WhatsApp</h3><p id="stepWa">Envie a mensagem pronta e combine o sinal para garantir sua vaga.</p></li>
         <li class="step plate tilt reveal" style="--d:3"><span class="step__n">4</span><h3>Acompanhe tudo</h3><p>Consultas, histórico e sua evolução ficam salvos na sua conta.</p></li>
@@ -188,6 +189,7 @@
     <div class="container">
       <div class="sec__head reveal"><span class="eyebrow">Atendimentos</span><h2 class="display chrome" id="hSvc">Escolha o cuidado <em>certo</em> para você.</h2></div>
       <div class="promo reveal" id="promoLine" hidden></div>
+      <div class="gatebar" id="gateBar" hidden></div>
       <div class="svc-grid" id="svcGrid"><div class="svc-skel skel"></div><div class="svc-skel skel"></div><div class="svc-skel skel"></div></div>
     </div>
   </section>
@@ -195,7 +197,7 @@
   <!-- ============ AGENDAR ============ -->
   <section class="sec" id="agendar" aria-labelledby="hBk">
     <div class="container">
-      <div class="sec__head reveal"><span class="eyebrow">Reserva</span><h2 class="display chrome" id="hBk">Agende em <em>3 toques</em>.</h2><p class="lede">Você só cria a conta na hora de confirmar — pode explorar horários e valores antes.</p></div>
+      <div class="sec__head reveal"><span class="eyebrow">Reserva</span><h2 class="display chrome" id="hBk">Agende em <em>3 toques</em>.</h2><p class="lede" id="bkLede">Você só cria a conta na hora de confirmar — pode explorar horários e valores antes.</p></div>
       <div class="bk">
         <div class="plate bk__main reveal">
           <div class="bk__step" id="stepSvc"><div class="bk__h"><i>1</i><h3>Serviço</h3></div><div class="opts" id="bkSvc" role="radiogroup" aria-label="Serviço"></div></div>
@@ -269,6 +271,9 @@
     <small>© <span id="year"></span> Raul Enrique · Quiropraxista. O conteúdo deste site tem caráter informativo e não substitui uma avaliação profissional individual. Seus dados são tratados conforme a <a href="privacidade.html">Política de Privacidade</a> (LGPD).</small>
   </div>
 </footer>
+
+<!-- sinal de rolagem (só na primeira tela, some ao rolar) -->
+<button class="scue" id="scue" type="button" hidden aria-label="Role para baixo para ver o site inteiro"><span class="scue__t">Role para baixo</span><span class="scue__c" aria-hidden="true"><svg class="ico"><use href="#i-chev-d"/></svg></span></button>
 
 <!-- barra inferior (celular) -->
 <div class="dock" id="dock" aria-live="polite"><div class="dock__in" id="dockIn"></div></div>
@@ -411,7 +416,7 @@
 <div class="bootmsg" id="bootMsg" hidden role="alert"><b>O site não carregou por completo.</b><br><span id="bootDetail">Pode ser a conexão. Toque para tentar de novo.</span><br><button class="btn btn--ghost btn--sm" type="button" id="bootRetry">Recarregar</button></div>
 <noscript><div class="bootmsg">Para agendar online é preciso ativar o JavaScript do navegador. Você também pode chamar no WhatsApp.</div></noscript>
 
-<script type="module" src="app.js?v=261223.8f40b6"></script>
-<script src="reg-sw.js?v=261223.8f40b6" defer></script>
+<script type="module" src="app.js?v=261223.87aab9"></script>
+<script src="reg-sw.js?v=261223.87aab9" defer></script>
 </body>
 </html>

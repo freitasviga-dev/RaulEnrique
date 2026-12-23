@@ -1,10 +1,10 @@
-/* Service worker — Raul Enrique · Quiropraxista (versão 261223.8f40b6)
+/* Service worker — Raul Enrique · Quiropraxista (versão 261223.87aab9)
    • Páginas, scripts e estilos: SEMPRE tenta a internet primeiro (você publica e o site novo aparece na hora);
      sem internet, usa a última cópia guardada.
    • Imagens, fontes e ícones: usa a cópia guardada e atualiza em segundo plano (abre rápido).
    • Nunca interfere no Firebase (login, banco de dados) nem em vídeos.
    • Se algo parecer estranho: abra o site com  ?nosw  no final do endereço para desligar este recurso. */
-const VER = "261223.8f40b6";
+const VER = "261223.87aab9";
 const SHELL = "re-shell-" + VER;
 const RUNTIME = "re-assets-v1";
 const PRECACHE = [
